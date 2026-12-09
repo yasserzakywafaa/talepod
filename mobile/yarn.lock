@@ -2393,10 +2393,10 @@
   resolved "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.9.10.tgz"
   integrity sha512-A9gOqLdi6cV4ibazAjcQufGj0B1y/vDqYrcuP6d/6x8P27gRS8643Dj9o1dEKtB6O7fwxb2FgBmJS2mX7gpvdw==
 
-"@yasserzakywafaa/client-core@1.0.0":
-  version "1.0.0"
-  resolved "https://npm.pkg.github.com/download/@yasserzakywafaa/client-core/1.0.0/6e08b7769661756638f7e5dbd2f8ca189d2a36ee#6e08b7769661756638f7e5dbd2f8ca189d2a36ee"
-  integrity sha512-RDmjkvwgLoNyEefD0M9O39ErhmaMkDnC3UvrCxkYAg2S5gVHChxYRVD6aaL5ky8zHsQkKgf9VWD4C45kS04qow==
+"@yasserzakywafaa/client-core@1.1.0":
+  version "1.1.0"
+  resolved "https://npm.pkg.github.com/download/@yasserzakywafaa/client-core/1.1.0/9f06a550eabeeb0e0ffe18023a4f01f19822fded#9f06a550eabeeb0e0ffe18023a4f01f19822fded"
+  integrity sha512-SYguTrVeLDH2Q3szYhIhi6tn6vbrdo1m90ADUxhKofCxCsuCk4BBF9zZ3RgACJohULLVKVpoV20e4p4ucVUF4g==
 
 abab@^2.0.6:
   version "2.0.6"
