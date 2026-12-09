@@ -762,7 +762,20 @@
     "@babel/parser" "^7.29.7"
     "@babel/types" "^7.29.7"
 
-"@babel/traverse--for-generate-function-map@npm:@babel/traverse@^7.25.3", "@babel/traverse@^7.25.3", "@babel/traverse@^7.29.0", "@babel/traverse@^7.29.7":
+"@babel/traverse--for-generate-function-map@npm:@babel/traverse@^7.25.3":
+  version "7.29.7"
+  resolved "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.7.tgz"
+  integrity sha512-EhlfNQtZ+NK22w5BM61ciuiq1m58ed33Wr1Xan//ZRTy6hgjnwyCffRYwzsGXdASJSUJ1guZILsErh1eQcl+zw==
+  dependencies:
+    "@babel/code-frame" "^7.29.7"
+    "@babel/generator" "^7.29.7"
+    "@babel/helper-globals" "^7.29.7"
+    "@babel/parser" "^7.29.7"
+    "@babel/template" "^7.29.7"
+    "@babel/types" "^7.29.7"
+    debug "^4.3.1"
+
+"@babel/traverse@^7.25.3", "@babel/traverse@^7.29.0", "@babel/traverse@^7.29.7":
   version "7.29.7"
   resolved "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.7.tgz"
   integrity sha512-EhlfNQtZ+NK22w5BM61ciuiq1m58ed33Wr1Xan//ZRTy6hgjnwyCffRYwzsGXdASJSUJ1guZILsErh1eQcl+zw==
@@ -2380,10 +2393,10 @@
   resolved "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.9.10.tgz"
   integrity sha512-A9gOqLdi6cV4ibazAjcQufGj0B1y/vDqYrcuP6d/6x8P27gRS8643Dj9o1dEKtB6O7fwxb2FgBmJS2mX7gpvdw==
 
-"@yasserzakywafaa/client-core@0.9.0":
-  version "0.9.0"
-  resolved "https://npm.pkg.github.com/download/@yasserzakywafaa/client-core/0.9.0/00d94f8373b02079708ee02e3dc2191346be7a23#00d94f8373b02079708ee02e3dc2191346be7a23"
-  integrity sha512-cAgXTXpZ0ch/X7ebUARXAhKJL56AhK6UeeItswZ0JWD0bHlQ959DqStdGkFwpTAhnHpbXV1fWBZUpCkLgpZTtg==
+"@yasserzakywafaa/client-core@1.0.0":
+  version "1.0.0"
+  resolved "https://npm.pkg.github.com/download/@yasserzakywafaa/client-core/1.0.0/6e08b7769661756638f7e5dbd2f8ca189d2a36ee#6e08b7769661756638f7e5dbd2f8ca189d2a36ee"
+  integrity sha512-RDmjkvwgLoNyEefD0M9O39ErhmaMkDnC3UvrCxkYAg2S5gVHChxYRVD6aaL5ky8zHsQkKgf9VWD4C45kS04qow==
 
 abab@^2.0.6:
   version "2.0.6"
