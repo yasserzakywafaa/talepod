@@ -89,11 +89,18 @@ const CONFIG = {
   MONGODB_URI_PROD: process.env.MONGODB_URI_PROD,
 
   // Hosting
+  // One bucket per product (e.g. swisslii-talepod). The legacy per-env bucket
+  // names below are only used when HOST_AWS_S3_BUCKET_NAME is unset.
+  HOST_AWS_S3_BUCKET_NAME: process.env.HOST_AWS_S3_BUCKET_NAME,
   HOST_AWS_S3_BUCKET_NAME_DEV: process.env.HOST_AWS_S3_BUCKET_NAME_DEV,
   HOST_AWS_S3_BUCKET_NAME_PROD: process.env.HOST_AWS_S3_BUCKET_NAME_PROD,
+  // Env folder inside the bucket (e.g. talepod/talepod-dev). When unset, keys
+  // keep the legacy assets/<audio|images|pdfs>/ layout.
+  HOST_AWS_S3_KEY_PREFIX_DEV: process.env.HOST_AWS_S3_KEY_PREFIX_DEV,
+  HOST_AWS_S3_KEY_PREFIX_PROD: process.env.HOST_AWS_S3_KEY_PREFIX_PROD,
   HOST_AWS_ACCESS_KEY: process.env.HOST_AWS_ACCESS_KEY,
   HOST_AWS_SECRET_KEY: process.env.HOST_AWS_SECRET_KEY,
-  HOST_AWS_REGION: process.env.HOST_AWS_REGION,
+  HOST_AWS_REGION: process.env.HOST_AWS_REGION || "eu-central-1",
 
   // Email Service
   SMTP: process.env.SMTP,
