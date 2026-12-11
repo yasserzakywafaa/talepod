@@ -2,10 +2,11 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 
 import CONFIG from "../../config";
 import fs from "fs";
+import { extractS3KeyFromUrl, getBucket, getRegion, resolveKey } from "./paths";
 
 // Create an S3 client
 const s3Client = new S3Client({
-  region: CONFIG.HOST_AWS_REGION ?? "",
+  region: getRegion(),
   credentials: {
     accessKeyId: CONFIG.HOST_AWS_ACCESS_KEY ?? "",
     secretAccessKey: CONFIG.HOST_AWS_SECRET_KEY ?? "",
@@ -26,9 +27,8 @@ const uploadFileToS3 = async (
 ): Promise<string> => {
   const contentType = options?.contentType ?? "audio/mp3";
   const keyPrefix = options?.keyPrefix ?? CONFIG.SERVER_TEXT_TO_SPEECH_PATH;
-  const bucket = CONFIG.IS_DEV
-    ? CONFIG.HOST_AWS_S3_BUCKET_NAME_DEV
-    : CONFIG.HOST_AWS_S3_BUCKET_NAME_PROD;
+  const bucket = getBucket();
+  const key = resolveKey(keyPrefix, fileName);
 
   try {
     // Read file content
@@ -37,7 +37,7 @@ const uploadFileToS3 = async (
     // Create a command to put object to S3
     const putObjectCommand = new PutObjectCommand({
       Bucket: bucket,
-      Key: `${keyPrefix}/${fileName}`,
+      Key: key,
       Body: fileContent,
       ContentType: contentType,
     });
@@ -46,29 +46,11 @@ const uploadFileToS3 = async (
     await s3Client.send(putObjectCommand);
 
     // Return the URL of the uploaded file
-    return `https://${bucket}.s3.${CONFIG.HOST_AWS_REGION}.amazonaws.com/${keyPrefix}/${fileName}`;
+    return `https://${bucket}.s3.${getRegion()}.amazonaws.com/${key}`;
   } catch (error) {
     throw new Error("❌ Failed to upload file to AmazonS3!", {
       cause: error,
     });
-  }
-};
-
-const getBucket = (): string =>
-  CONFIG.IS_DEV
-    ? (CONFIG.HOST_AWS_S3_BUCKET_NAME_DEV ?? "")
-    : (CONFIG.HOST_AWS_S3_BUCKET_NAME_PROD ?? "");
-
-const extractS3KeyFromUrl = (url: string): string | null => {
-  try {
-    const parsed = new URL(url);
-    const bucket = getBucket();
-    if (!bucket || !parsed.hostname.includes(bucket)) {
-      return null;
-    }
-    return decodeURIComponent(parsed.pathname.replace(/^\//, ""));
-  } catch {
-    return null;
   }
 };
 
