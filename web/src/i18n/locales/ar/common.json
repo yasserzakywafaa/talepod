@@ -25,9 +25,13 @@
     "dashboard": "لوحة التحكم",
     "logout": "تسجيل الخروج",
     "theme": "المظهر",
+    "themeSystem": "النظام",
+    "themeLight": "فاتح",
+    "themeDark": "داكن",
     "themeToggle": "زر تبديل المظهر",
     "install": "تثبيت",
     "refreshApp": "تحديث التطبيق",
+    "language": "اللغة",
     "myAvatars": "صوري الرمزية"
   },
   "footer": {

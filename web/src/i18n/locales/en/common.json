@@ -25,9 +25,13 @@
     "dashboard": "Dashboard",
     "logout": "Logout",
     "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
     "themeToggle": "Theme toggle button",
     "install": "Install",
     "refreshApp": "Refresh App",
+    "language": "Language",
     "myAvatars": "My Avatars"
   },
   "footer": {

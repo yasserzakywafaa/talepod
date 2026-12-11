@@ -25,9 +25,13 @@
     "dashboard": "Dashboard",
     "logout": "Abmelden",
     "theme": "Design",
+    "themeSystem": "System",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
     "themeToggle": "Design-Umschalter",
     "install": "Installieren",
     "refreshApp": "App aktualisieren",
+    "language": "Sprache",
     "myAvatars": "Meine Avatare"
   },
   "footer": {

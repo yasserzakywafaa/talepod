@@ -256,6 +256,7 @@ const MyProfilePage = () => {
                       </Typography>
                       <ThemeSwitcher
                         showLabel={false}
+                        t={tCommon}
                         value={themePreference}
                         onChange={handleThemePreferenceChange}
                         accentColor={honey400}
