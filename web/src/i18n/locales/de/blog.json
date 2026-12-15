@@ -6,5 +6,8 @@
   "card": {
     "readMore": "Mehr lesen",
     "readMoreAria": "mehr lesen"
+  },
+  "cta": {
+    "createStory": "Erstellen Sie Ihre eigene Gute-Nacht-Geschichte"
   }
 }
