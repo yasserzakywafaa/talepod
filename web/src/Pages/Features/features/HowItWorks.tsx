@@ -77,7 +77,7 @@ const HowItWorks = () => {
             mb: "2rem",
           }}
         >
-          <Typography variant="h4" align="center" color="primary" gutterBottom>
+          <Typography variant="h4" component="h2" align="center" color="primary" gutterBottom>
             {t("features.howItWorks.title")}
           </Typography>
           <Typography variant="subtitle1" align="center" color="textSecondary">
@@ -110,7 +110,7 @@ const HowItWorks = () => {
                     <Box sx={{ display: "flex", justifyContent: "center" }}>
                       <Icon color="primary" fontSize="large" />
                     </Box>
-                    <Typography variant="h6" gutterBottom>
+                    <Typography variant="h6" component="h3" gutterBottom>
                       {step.title}
                     </Typography>
                     <Typography>{step.description}</Typography>

@@ -31,7 +31,7 @@ const StoryExamples = () => {
 
   return (
     <Container sx={{ py: 4 }}>
-      <Typography variant="h4" align="center" color="primary" gutterBottom>
+      <Typography variant="h4" component="h2" align="center" color="primary" gutterBottom>
         {t("features.storyExamples.title")}
       </Typography>
       <Box

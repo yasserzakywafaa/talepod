@@ -53,7 +53,7 @@ const KeyFeatures = () => {
                   <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
                     <Icon color="primary" fontSize="large" />
                   </Box>
-                  <Typography variant="h6">{item.title}</Typography>
+                  <Typography variant="h6" component="h3">{item.title}</Typography>
                   <Typography variant="body2" sx={{ color: "text.secondary" }}>
                     {item.description}
                   </Typography>

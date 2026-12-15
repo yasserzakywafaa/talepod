@@ -87,7 +87,7 @@ export default function FAQ() {
       }}
     >
       <Typography
-        component="h5"
+        component="h2"
         variant="h5"
         sx={{
           color: "text.primary",
