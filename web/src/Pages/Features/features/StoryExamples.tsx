@@ -34,7 +34,11 @@ const StoryExamples = () => {
       <Typography variant="h4" align="center" color="primary" gutterBottom>
         {t("features.storyExamples.title")}
       </Typography>
-      <Box sx={{ position: "relative", marginTop: 4, width: "100%" }}>
+      <Box
+        role="region"
+        aria-label={t("features.storyExamples.title")}
+        sx={{ position: "relative", marginTop: 4, width: "100%" }}
+      >
         <Button
           color="primary"
           variant="outlined"
@@ -53,7 +57,7 @@ const StoryExamples = () => {
                 : secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
           }}
-          aria-label={t("features.carousel.previous")}
+          aria-label={`${t("features.carousel.previous")}: ${t("features.storyExamples.title")}`}
           onClick={() => handleInteraction(scrollPrev)}
         >
           <ChevronLeftOutlined />
@@ -77,7 +81,7 @@ const StoryExamples = () => {
                 : secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
           }}
-          aria-label={t("features.carousel.next")}
+          aria-label={`${t("features.carousel.next")}: ${t("features.storyExamples.title")}`}
           onClick={() => handleInteraction(scrollNext)}
         >
           <ChevronRightOutlined />
@@ -86,8 +90,6 @@ const StoryExamples = () => {
         <Box
           ref={scrollContainerRef}
           tabIndex={0}
-          role="region"
-          aria-label={t("features.storyExamples.title")}
           sx={{
             gap: 4,
             paddingY: 2,
