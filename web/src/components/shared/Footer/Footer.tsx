@@ -7,7 +7,6 @@ import PortugalFlag from "src/assets/images/portugal_flag.png";
 import SwitzerlandFlag from "src/assets/images/switzerland_flag.png";
 import { honey300 } from "src/application/shared/themes";
 import mascotBunny from "src/assets/images/sleeping_bunny_with_a_moon.webp";
-import APP_CONSTANTS from "src/application/shared/app_constants";
 import { routes } from "src/application/routes";
 import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
 import { useNavigate } from "react-router-dom";
@@ -77,7 +76,7 @@ const Footer = () => {
       text: t("footer.productLinks.storyGenerator"),
       href: localizedPath(routes.landingPages.personalizedBedtimeStoryGenerator),
     },
-    { text: t("footer.productLinks.blog"), href: APP_CONSTANTS.BLOG_URL, external: true },
+    { text: t("footer.productLinks.blog"), href: localizedPath(routes.blogHome) },
     { text: t("footer.productLinks.contact"), href: localizedPath(routes.contact) },
   ];
 

@@ -6,5 +6,8 @@
   "card": {
     "readMore": "Lire la suite",
     "readMoreAria": "lire la suite"
+  },
+  "cta": {
+    "createStory": "Créez votre propre histoire du soir"
   }
 }
