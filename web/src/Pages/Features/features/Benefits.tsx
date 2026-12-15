@@ -60,7 +60,7 @@ const Benefits = () => {
                   <Box sx={{ display: "flex", alignItems: "center", p: 3 }}>
                     <Icon color="primary" fontSize="large" sx={{ mr: 2 }} />
                     <Box>
-                      <Typography variant="h6">{item.title}</Typography>
+                      <Typography variant="h6" component="h3">{item.title}</Typography>
                       <Typography variant="body2" sx={{ color: "text.secondary" }}>
                         {item.description}
                       </Typography>
