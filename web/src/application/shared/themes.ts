@@ -166,7 +166,8 @@ export const theme = createTheme({
   components: {
     MuiTypography: {
       defaultProps: {
-        variantMapping: { display: "h2" },
+        // subtitle1/2 are styled text, not headings (MUI maps them to <h6> by default).
+        variantMapping: { display: "h2", subtitle1: "p", subtitle2: "p" },
       },
     },
     // Small uppercase pill — <Chip variant="badge" /> (default honey,

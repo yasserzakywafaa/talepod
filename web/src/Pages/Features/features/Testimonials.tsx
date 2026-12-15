@@ -43,7 +43,7 @@ const Testimonials = () => {
 
   return (
     <Container sx={{ pb: 4 }}>
-      <Typography variant="h4" align="center" color="primary" gutterBottom>
+      <Typography variant="h4" component="h2" align="center" color="primary" gutterBottom>
         {t("features.testimonials.title")}
       </Typography>
       <Box

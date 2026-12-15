@@ -61,6 +61,7 @@ const PersonalizedBedtimeStoryText = () => {
       <Typography
         gutterBottom
         variant="h3"
+        component="h2"
         color="primary"
         sx={{
           mb: 4,
@@ -85,7 +86,7 @@ const PersonalizedBedtimeStoryText = () => {
               justifyContent: "center",
             }}
           >
-            <Typography variant="h5" gutterBottom>
+            <Typography variant="h5" component="h3" gutterBottom>
               {t("features.personalizedText.whyHeading")}
             </Typography>
 
@@ -105,7 +106,7 @@ const PersonalizedBedtimeStoryText = () => {
               />
             </Typography>
 
-            <Typography variant="h5" gutterBottom>
+            <Typography variant="h5" component="h3" gutterBottom>
               {t("features.personalizedText.introHeading")}
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
@@ -150,7 +151,7 @@ const PersonalizedBedtimeStoryText = () => {
               justifyContent: "center",
             }}
           >
-            <Typography variant="h5" gutterBottom>
+            <Typography variant="h5" component="h3" gutterBottom>
               {t("features.personalizedText.benefitsHeading")}
             </Typography>
             <List>
