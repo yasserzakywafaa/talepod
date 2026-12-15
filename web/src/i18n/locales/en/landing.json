@@ -764,6 +764,10 @@
         "title": "Father of Two",
         "text": "I was skeptical at first, but TalePod has exceeded my expectations. It's easy to use, and the stories are always high-quality. Highly recommended!"
       }
-    ]
+    ],
+    "carousel": {
+      "previous": "Previous",
+      "next": "Next"
+    }
   }
 }

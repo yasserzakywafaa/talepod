@@ -65,6 +65,7 @@ const Testimonials = () => {
                 : secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
           }}
+          aria-label={t("features.carousel.previous")}
           onClick={() => handleInteraction(scrollPrev)}
         >
           <ChevronLeftOutlined />
@@ -88,6 +89,7 @@ const Testimonials = () => {
                 : secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
           }}
+          aria-label={t("features.carousel.next")}
           onClick={() => handleInteraction(scrollNext)}
         >
           <ChevronRightOutlined />
@@ -95,6 +97,9 @@ const Testimonials = () => {
 
         <Box
           ref={scrollContainerRef}
+          tabIndex={0}
+          role="region"
+          aria-label={t("features.testimonials.title")}
           sx={{
             gap: 4,
             paddingY: 2,

@@ -1,7 +1,7 @@
 import "./Page.scss";
 
 import { CSSProperties, useEffect, useRef } from "react";
-import { Container, ContainerTypeMap } from "@mui/material";
+import { Box, Container, ContainerTypeMap } from "@mui/material";
 import axios from "axios";
 import LoaderSpinner, {
   LoaderComponentNameEnum,
@@ -189,7 +189,7 @@ const Page = (params: PageProps) => {
 
         <ScrollToTopButton />
 
-        <>{children}</>
+        <Box component="main">{children}</Box>
 
         {isPageLoading && (
           <LoaderSpinner loaderComponentName={loaderComponentName} />
