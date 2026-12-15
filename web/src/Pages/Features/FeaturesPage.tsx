@@ -33,6 +33,7 @@ import { routes } from "src/application/routes";
 import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { isChristmasSeason } from "src/shared/utils/season";
 import {
   useLocaleContext,
   useLocalizedPath,
@@ -105,6 +106,21 @@ const FeaturesPage = () => {
       >
         {t("features.generatorLink")}
       </MuiLink>
+
+      {isChristmasSeason(new Date()) && (
+        <MuiLink
+          component={Link}
+          to={localizedPath(routes.landingPages.christmasBedtimeStories)}
+          sx={{
+            display: "block",
+            textAlign: "center",
+            mb: 2,
+            fontSize: 14,
+          }}
+        >
+          {t("features.christmasLink")}
+        </MuiLink>
+      )}
 
       <div className="section">
         <StoryFormats />

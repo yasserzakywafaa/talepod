@@ -1,6 +1,6 @@
 import "./Blog.scss";
 
-import { Box, Card, CardContent, Container, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Container, Typography } from "@mui/material";
 
 import NotFound from "../NotFound/NotFound";
 import Page from "src/components/shared/Page/Page";
@@ -9,12 +9,16 @@ import ReactMarkdown from "react-markdown";
 import { ShareFloating } from "src/components/shared/Share/ShareFloating";
 import { useBlogContext } from "./store/Provider";
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { routes } from "src/application/routes";
+import { trackEvent } from "src/shared/utils/ga4";
+import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
 import { useTranslation } from "react-i18next";
 
 const BlogPage = () => {
   const { t } = useTranslation("blog");
   const { slug } = useParams<{ slug: string }>();
+  const localizedPath = useLocalizedPath();
   const {
     store: {
       state: { isFetching, blog },
@@ -112,6 +116,23 @@ const BlogPage = () => {
                   }}
                 >
                   <ReactMarkdown>{blog.callToAction}</ReactMarkdown>
+                </Box>
+
+                <Box sx={{ textAlign: "center", mb: 2 }}>
+                  <Button
+                    component={Link}
+                    to={localizedPath(routes.create)}
+                    variant="contained"
+                    size="large"
+                    onClick={() =>
+                      trackEvent("cta_click", {
+                        cta_name: "story_create_your_own",
+                        destination: routes.create,
+                      })
+                    }
+                  >
+                    {t("cta.createStory")}
+                  </Button>
                 </Box>
 
                 {/* <pre className={` ${hasDirectionRtl ? "direction-rtl" : ""}`}>

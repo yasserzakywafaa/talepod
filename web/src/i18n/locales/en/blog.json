@@ -6,5 +6,8 @@
   "card": {
     "readMore": "Read More",
     "readMoreAria": "read more"
+  },
+  "cta": {
+    "createStory": "Create your own bedtime story"
   }
 }
