@@ -46,7 +46,11 @@ const Testimonials = () => {
       <Typography variant="h4" align="center" color="primary" gutterBottom>
         {t("features.testimonials.title")}
       </Typography>
-      <Box sx={{ position: "relative", marginTop: 4, width: "100%" }}>
+      <Box
+        role="region"
+        aria-label={t("features.testimonials.title")}
+        sx={{ position: "relative", marginTop: 4, width: "100%" }}
+      >
         <Button
           color="primary"
           variant="outlined"
@@ -65,6 +69,7 @@ const Testimonials = () => {
                 : secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
           }}
+          aria-label={`${t("features.carousel.previous")}: ${t("features.testimonials.title")}`}
           onClick={() => handleInteraction(scrollPrev)}
         >
           <ChevronLeftOutlined />
@@ -88,6 +93,7 @@ const Testimonials = () => {
                 : secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
           }}
+          aria-label={`${t("features.carousel.next")}: ${t("features.testimonials.title")}`}
           onClick={() => handleInteraction(scrollNext)}
         >
           <ChevronRightOutlined />
@@ -95,6 +101,7 @@ const Testimonials = () => {
 
         <Box
           ref={scrollContainerRef}
+          tabIndex={0}
           sx={{
             gap: 4,
             paddingY: 2,

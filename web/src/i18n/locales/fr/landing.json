@@ -764,6 +764,10 @@
         "title": "Père de deux enfants",
         "text": "J'étais sceptique au début, mais TalePod a dépassé mes attentes. C'est facile à utiliser et les histoires sont toujours de haute qualité. Fortement recommandé !"
       }
-    ]
+    ],
+    "carousel": {
+      "previous": "Précédent",
+      "next": "Suivant"
+    }
   }
 }

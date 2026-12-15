@@ -24,6 +24,7 @@ import { useAppResolvedThemeMode } from "src/application/hooks/useAppResolvedThe
 import { useLocation, useNavigate } from "react-router-dom";
 import { trackEvent } from "src/shared/utils/ga4";
 import { PageSeoConfig, usePageSeo } from "@yasserzakywafaa/client-core/web/seo";
+import { MainLandmark } from "./MainLandmark";
 
 export interface PageProps {
   title: string;
@@ -189,7 +190,7 @@ const Page = (params: PageProps) => {
 
         <ScrollToTopButton />
 
-        <>{children}</>
+        <MainLandmark>{children}</MainLandmark>
 
         {isPageLoading && (
           <LoaderSpinner loaderComponentName={loaderComponentName} />
