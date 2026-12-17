@@ -35,7 +35,7 @@ export type AnalyticsEventParams = Record<
 
 type GtagEventParams = Record<string, string | number | boolean | undefined>;
 
-type GtagCommand = "js" | "config" | "event";
+type GtagCommand = "js" | "config" | "event" | "consent";
 
 declare global {
   interface Window {
