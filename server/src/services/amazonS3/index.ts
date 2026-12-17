@@ -1,17 +1,11 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { createS3Storage, type S3Storage } from "@yasserzakywafaa/server-core";
 
 import CONFIG from "../../config";
 import fs from "fs";
-import { extractS3KeyFromUrl, getBucket, getRegion, resolveKey } from "./paths";
+import { readTalepodS3Config, relativeKey } from "./paths";
 
-// Create an S3 client
-const s3Client = new S3Client({
-  region: getRegion(),
-  credentials: {
-    accessKeyId: CONFIG.HOST_AWS_ACCESS_KEY ?? "",
-    secretAccessKey: CONFIG.HOST_AWS_SECRET_KEY ?? "",
-  },
-});
+let storage: S3Storage | undefined;
+const getStorage = (): S3Storage => (storage ??= createS3Storage(readTalepodS3Config()));
 
 interface UploadOptions {
   /** MIME type for the S3 object. Defaults to audio/mp3 (back-compat). */
@@ -25,28 +19,14 @@ const uploadFileToS3 = async (
   filePath: string,
   options?: UploadOptions
 ): Promise<string> => {
-  const contentType = options?.contentType ?? "audio/mp3";
-  const keyPrefix = options?.keyPrefix ?? CONFIG.SERVER_TEXT_TO_SPEECH_PATH;
-  const bucket = getBucket();
-  const key = resolveKey(keyPrefix, fileName);
-
   try {
-    // Read file content
-    const fileContent = fs.readFileSync(filePath);
-
-    // Create a command to put object to S3
-    const putObjectCommand = new PutObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      Body: fileContent,
-      ContentType: contentType,
+    const s3 = getStorage();
+    const { url } = await s3.upload({
+      key: relativeKey(options?.keyPrefix ?? CONFIG.SERVER_TEXT_TO_SPEECH_PATH, fileName, s3.keyPrefix),
+      body: fs.readFileSync(filePath),
+      contentType: options?.contentType ?? "audio/mp3",
     });
-
-    // Execute the command
-    await s3Client.send(putObjectCommand);
-
-    // Return the URL of the uploaded file
-    return `https://${bucket}.s3.${getRegion()}.amazonaws.com/${key}`;
+    return url;
   } catch (error) {
     throw new Error("❌ Failed to upload file to AmazonS3!", {
       cause: error,
@@ -54,17 +34,10 @@ const uploadFileToS3 = async (
   }
 };
 
+/** Deletes the object behind a URL on the current bucket; other URLs are ignored. */
 const deleteObjectByUrl = async (url: string): Promise<void> => {
-  const key = extractS3KeyFromUrl(url);
-  if (!key) return;
-
   try {
-    await s3Client.send(
-      new DeleteObjectCommand({
-        Bucket: getBucket(),
-        Key: key,
-      }),
-    );
+    await getStorage().deleteObjectByUrl(url);
   } catch (error) {
     console.error("❌ Failed to delete S3 object:", { url, error });
   }
