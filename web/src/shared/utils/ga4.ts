@@ -1,6 +1,7 @@
 import APP_CONSTANTS from "src/application/shared/app_constants";
 import { isPrerendering } from "src/shared/utils/prerender";
 import { createGa4Tracker } from "@yasserzakywafaa/client-core/web";
+import type { LoadGa4Options } from "@yasserzakywafaa/client-core/web/analytics";
 
 export interface Ga4PageViewParams {
   page_path: string;
@@ -34,7 +35,7 @@ export type AnalyticsEventParams = Record<
 
 type GtagEventParams = Record<string, string | number | boolean | undefined>;
 
-type GtagCommand = "js" | "config" | "event";
+type GtagCommand = "js" | "config" | "event" | "consent";
 
 declare global {
   interface Window {
@@ -50,6 +51,22 @@ export const isGa4Enabled = (): boolean =>
   APP_CONSTANTS.IS_PROD &&
   Boolean(APP_CONSTANTS.GOOGLE_ANALYTICS_ID) &&
   !isPrerendering();
+
+const cspNonce = (): string | undefined =>
+  typeof document === "undefined"
+    ? undefined
+    : document.querySelector('meta[name="csp-nonce"]')?.getAttribute("content") ?? undefined;
+
+/**
+ * Options for <Analytics> (client-core): production host only, no bots, headless or
+ * automated browsers, previews or team browsers opted out with ?internal=1.
+ */
+export const getGa4Options = (): LoadGa4Options => ({
+  measurementId: APP_CONSTANTS.GOOGLE_ANALYTICS_ID,
+  enabled: isGa4Enabled(),
+  allowedHosts: ["www.talepod.com", "talepod.com"],
+  nonce: cspNonce(),
+});
 
 // gtag dispatch (enablement gate + window.gtag call) is provided by client-core.
 const tracker = createGa4Tracker({ isEnabled: isGa4Enabled });
