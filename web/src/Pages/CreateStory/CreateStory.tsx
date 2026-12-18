@@ -77,7 +77,7 @@ const CreateStoryPage = () => {
               fontSize: { xs: 20, sm: 30 },
               mt: 2,
               mb: 1,
-              color: (theme) => theme.palette.primary.main,
+              color: (theme) => theme.vars.palette.primary.main,
             }}
           >
             {t("createPage.heading")}

@@ -71,8 +71,8 @@ export const CopyLink = (props: CopyLinkProps) => {
       >
         <Card
           sx={{
-            backgroundColor: (theme) => theme.palette.background.paper,
-            color: (theme) => theme.palette.secondary.main,
+            backgroundColor: (theme) => theme.vars.palette.background.paper,
+            color: (theme) => theme.vars.palette.secondary.main,
           }}
         >
           <CardContent sx={{ p: "0.75rem !important" }}>

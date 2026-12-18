@@ -1,5 +1,7 @@
 import { CSSProperties } from "react";
-import { PaletteMode, createTheme } from "@mui/material/styles";
+import { ThemeOptions, createTheme } from "@mui/material/styles";
+// Types theme.vars (CSS variables) as always present.
+import type {} from "@mui/material/themeCssVarsAugmentation";
 
 declare module "@mui/material/styles" {
   interface TypographyVariants {
@@ -140,20 +142,10 @@ export const darkBackground =
   "radial-gradient(ellipse at top, #14133E 0%, #0A0E2B 60%)"; // dark page bg
 export const defaultBackDropFilterBlur = "blur(4px)";
 
-export const theme = createTheme({
+/** Typography and component styles shared by the light and dark schemes. */
+const themeOptions: ThemeOptions = {
   shape: {
     borderRadius: 12,
-  },
-  palette: {
-    primary: {
-      main: primaryColor,
-      light: honey300,
-      dark: honey600,
-      contrastText: white,
-    },
-    secondary: {
-      main: secondaryColorForDarkTheme,
-    },
   },
   typography: {
     fontFamily: "'Lexend Deca', LexendDeca, system-ui, sans-serif",
@@ -202,10 +194,10 @@ export const theme = createTheme({
     MuiToggleButtonGroup: {
       styleOverrides: {
         root: ({ theme }) => ({
-          backgroundColor: theme.palette.background.paper,
+          backgroundColor: theme.vars.palette.background.paper,
           borderRadius: 999,
           padding: 4,
-          border: `1px solid ${theme.palette.divider}`,
+          border: `1px solid ${theme.vars.palette.divider}`,
           gap: 4,
         }),
       },
@@ -218,7 +210,7 @@ export const theme = createTheme({
           textTransform: "none",
           fontWeight: 600,
           padding: "6px 16px",
-          color: theme.palette.text.secondary,
+          color: theme.vars.palette.text.secondary,
           "&.Mui-selected": {
             backgroundColor: honey400,
             color: "#fff",
@@ -230,9 +222,9 @@ export const theme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: ({ theme }) => ({
-          backgroundColor: theme.palette.background.paper,
+          backgroundColor: theme.vars.palette.background.paper,
           backgroundImage: "none",
-          border: `1px solid ${theme.palette.divider}`,
+          border: `1px solid ${theme.vars.palette.divider}`,
           borderRadius: "var(--r-lg)",
           boxShadow: "var(--shadow-sm)",
         }),
@@ -327,177 +319,147 @@ export const theme = createTheme({
             margin: "auto",
             borderColor: "transparent",
             borderBottomWidth: "thin",
-            boxShadow: `-9px -2px 1px ${
-              theme.palette.mode === "light"
-                ? secondaryColorForLightTheme
-                : secondaryColorForDarkTheme
-            }, 13px 2px 1px ${primaryColor}`,
+            boxShadow: `-9px -2px 1px ${secondaryColorForDarkTheme}, 13px 2px 1px ${primaryColor}`,
+            ...theme.applyStyles("light", {
+              boxShadow: `-9px -2px 1px ${secondaryColorForLightTheme}, 13px 2px 1px ${primaryColor}`,
+            }),
           }),
           ...(ownerState.orientation === "vertical" && {
             margin: "auto",
             borderColor: "transparent",
             borderBottomWidth: "thin",
-            boxShadow: `-2px -5px 1px ${
-              theme.palette.mode === "light"
-                ? secondaryColorForLightTheme
-                : secondaryColorForDarkTheme
-            }, 2px 2px 1px ${primaryColor}`,
+            boxShadow: `-2px -5px 1px ${secondaryColorForDarkTheme}, 2px 2px 1px ${primaryColor}`,
+            ...theme.applyStyles("light", {
+              boxShadow: `-2px -5px 1px ${secondaryColorForLightTheme}, 2px 2px 1px ${primaryColor}`,
+            }),
           }),
         }),
       },
     },
-  },
-});
-
-export const lightTheme = createTheme({
-  ...theme,
-  palette: {
-    ...theme.palette,
-    secondary: {
-      main: secondaryColorForLightTheme,
-    },
-    mode: "light",
-    background: {
-      default: parchment100, // warm parchment cream
-      paper: white,
-    },
-    text: {
-      primary: charcoal, // plum ink
-      secondary: lightGrey,
-    },
-    divider: parchment300,
-  },
-  components: {
-    ...theme.components,
+    // Styles that differ per scheme: dark is the base, light overrides.
     MuiLink: {
       styleOverrides: {
-        root: {
-          color: secondaryColorForLightTheme,
-          fontFamily: "'Lexend Deca', LexendDeca, sans-serif",
-          fontWeight: 700,
-          "&:visited": {
-            color: secondaryColorForLightTheme,
-          },
-        },
-      },
-    },
-    MuiDialog: {
-      styleOverrides: {
-        paper: {
-          borderRadius: "20px",
-          backgroundColor: white,
-          backgroundImage: "unset",
-          border: `1px solid ${primaryColor}`,
-        },
-      },
-    },
-    MuiMenu: {
-      styleOverrides: {
-        paper: {
-          borderRadius: "14px",
-          border: `1px solid ${parchment300}`,
-        },
-      },
-    },
-    MuiAlert: {
-      styleOverrides: {
-        standard: {
-          border: `1px solid ${secondaryColorForLightTheme}`,
-        },
-      },
-    },
-    MuiListSubheader: {
-      styleOverrides: {
-        root: {
-          color: secondaryColorForLightTheme,
-          textDecoration: "underline",
-          textDecorationColor: primaryColor,
-        },
-      },
-    },
-  },
-});
-
-export const darkTheme = createTheme({
-  ...theme,
-  palette: {
-    ...theme.palette,
-    mode: "dark",
-    primary: {
-      main: honey300, // brighter honey reads better on plum
-      light: brand.honey[200],
-      dark: honey400,
-      contrastText: plum800,
-    },
-    background: {
-      default: plum700, // page bg dark — deep navy-indigo (design plum-700)
-      paper: plum600, // card/dialog surface
-    },
-    text: {
-      primary: semantic.dark.fg, // warm white
-      secondary: semantic.dark.fg2,
-    },
-    divider: semantic.dark.border,
-  },
-  components: {
-    ...theme.components,
-    MuiLink: {
-      styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           color: secondaryColorForDarkTheme,
           fontFamily: "'Lexend Deca', LexendDeca, sans-serif",
           fontWeight: 700,
           "&:visited": {
             color: secondaryColorForDarkTheme,
           },
-        },
+          ...theme.applyStyles("light", {
+            color: secondaryColorForLightTheme,
+            "&:visited": {
+              color: secondaryColorForLightTheme,
+            },
+          }),
+        }),
       },
     },
     MuiDialog: {
       styleOverrides: {
-        paper: {
+        paper: ({ theme }) => ({
           borderRadius: "20px",
           backgroundImage: "unset",
           backgroundColor: plum600,
           border: `1px solid ${primaryColor}`,
-        },
+          ...theme.applyStyles("light", { backgroundColor: white }),
+        }),
       },
     },
     MuiMenu: {
       styleOverrides: {
-        paper: {
+        paper: ({ theme }) => ({
           borderRadius: "14px",
           border: `1px solid ${twilight500}`,
-        },
-        list: {
-          color: white,
-          backgroundColor: plum600,
-        },
+          ...theme.applyStyles("light", {
+            border: `1px solid ${parchment300}`,
+          }),
+        }),
+        list: ({ theme }) =>
+          theme.applyStyles("dark", {
+            color: white,
+            backgroundColor: plum600,
+          }),
       },
     },
     MuiAlert: {
       styleOverrides: {
-        standard: {
+        standard: ({ theme }) => ({
           border: `1px solid ${secondaryColorForDarkTheme}`,
-        },
+          ...theme.applyStyles("light", {
+            border: `1px solid ${secondaryColorForLightTheme}`,
+          }),
+        }),
       },
     },
     MuiListSubheader: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           color: secondaryColorForDarkTheme,
           textDecoration: "underline",
           textDecorationColor: primaryColor,
-        },
+          ...theme.applyStyles("light", {
+            color: secondaryColorForLightTheme,
+          }),
+        }),
       },
     },
   },
-});
+};
 
-export function getThemedTheme(
-  mode: PaletteMode,
-  direction: "ltr" | "rtl" = "ltr",
-) {
-  const base = mode === "light" ? lightTheme : darkTheme;
-  return createTheme({ ...base, direction });
-}
+const lightPalette = {
+  primary: {
+    main: primaryColor,
+    light: honey300,
+    dark: honey600,
+    contrastText: white,
+  },
+  secondary: { main: secondaryColorForLightTheme },
+  background: {
+    default: parchment100, // warm parchment cream
+    paper: white,
+  },
+  text: {
+    primary: charcoal, // plum ink
+    secondary: lightGrey,
+  },
+  divider: parchment300,
+};
+
+const darkPalette = {
+  primary: {
+    main: honey300, // brighter honey reads better on plum
+    light: brand.honey[200],
+    dark: honey400,
+    contrastText: plum800,
+  },
+  secondary: { main: secondaryColorForDarkTheme },
+  background: {
+    default: plum700, // page bg dark — deep navy-indigo (design plum-700)
+    paper: plum600, // card/dialog surface
+  },
+  text: {
+    primary: semantic.dark.fg, // warm white
+    secondary: semantic.dark.fg2,
+  },
+  divider: semantic.dark.border,
+};
+
+/**
+ * One theme for both schemes, written as CSS variables: the server renders
+ * the same HTML for everyone and the `light`/`dark` class on <html> (set
+ * before the first paint by InitColorSchemeScript) picks the colours.
+ * In sx, branch on the scheme with theme.applyStyles and read scheme
+ * colours from theme.vars, never from theme.palette.mode.
+ */
+export const createAppTheme = (direction: "ltr" | "rtl" = "ltr") =>
+  createTheme({
+    ...themeOptions,
+    direction,
+    cssVariables: { colorSchemeSelector: "class" },
+    defaultColorScheme: "dark",
+    colorSchemes: {
+      light: { palette: lightPalette },
+      dark: { palette: darkPalette },
+    },
+  });

@@ -10,7 +10,6 @@ import { RegisterModal } from "src/components/Modals/RegisterModal/RegisterModal
 import { routes } from "src/application/routes";
 import { scrollToSection } from "src/shared/utils/scrollTo";
 import { useApplicationContext } from "src/application/store/Provider";
-import { useAppResolvedThemeMode } from "src/application/hooks/useAppResolvedThemeMode";
 import useDetectScroll from "src/shared/hooks/useDetectScroll";
 import useDeviceSize from "src/shared/hooks/useDeviceSize";
 import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
@@ -44,7 +43,6 @@ const ApplicationBar = () => {
   const { isScrolledFromTop } = useDetectScroll();
   const { isDesktop } = useDeviceSize();
 
-  const themeMode = useAppResolvedThemeMode();
   const {
     store: {
       state: { auth },
@@ -144,7 +142,7 @@ const ApplicationBar = () => {
           <Container maxWidth="lg" className="application-bar-container">
             <Toolbar
               variant="regular"
-              sx={{
+              sx={(theme) => ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -155,13 +153,13 @@ const ApplicationBar = () => {
                 backdropFilter: "blur(24px)",
                 borderColor: "divider",
                 borderRadius: "var(--r-xl) var(--r-xl)",
-                boxShadow: isDesktop
-                  ? (theme) =>
-                      themeMode === "light"
-                        ? `0 0 1px ${theme.palette.primary.light}`
-                        : `0 0 1px ${theme.palette.primary.dark}`
-                  : undefined,
-              }}
+                ...(isDesktop && {
+                  boxShadow: `0 0 1px ${theme.vars.palette.primary.dark}`,
+                  ...theme.applyStyles("light", {
+                    boxShadow: `0 0 1px ${theme.vars.palette.primary.light}`,
+                  }),
+                }),
+              })}
             >
               {isDesktop ? (
                 <ApplicationBarDesktopView

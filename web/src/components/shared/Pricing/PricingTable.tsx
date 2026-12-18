@@ -19,6 +19,7 @@ import {
   Typography,
   styled,
 } from "@mui/material";
+import type { Theme } from "@mui/material/styles";
 import {
   primaryColorOpaqueTen,
   primaryColorOpaqueThirty,
@@ -27,13 +28,12 @@ import {
 import BillingToggle from "./BillingToggle";
 import PayPerStoryCallout from "./PayPerStoryCallout";
 import { SubscriptionPlanEnum } from "src/shared/types/user";
-import { useAppResolvedThemeMode } from "src/application/hooks/useAppResolvedThemeMode";
 import { usePaymentCatalog } from "../Payment/usePaymentCatalog";
 import { usePricing } from "./usePricing";
 import { useTranslation } from "react-i18next";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
-  border: `1px solid ${theme.palette.divider}`,
+  border: `1px solid ${theme.vars.palette.divider}`,
   textAlign: "left",
 }));
 
@@ -53,9 +53,6 @@ const PricingTable: React.FC<PricingTableProps> = () => {
     getYearlySavingsPercent,
   } = usePricing();
   const tableFeatures = Object.keys(plansForTable[0].features);
-  const themeMode = useAppResolvedThemeMode();
-  const tableBgColorOpaque =
-    themeMode === "light" ? primaryColorOpaqueTen : primaryColorOpaqueThirty;
 
   return (
     <Container
@@ -122,15 +119,14 @@ const PricingTable: React.FC<PricingTableProps> = () => {
                 return (
                   <StyledTableCell
                     key={plan.title}
-                    sx={{
-                      width: "20%",
-                      textAlign: "left",
-                      verticalAlign: "top",
-                      backgroundColor:
-                        plan.title === SubscriptionPlanEnum.Premium
-                          ? tableBgColorOpaque
-                          : "transparent",
-                    }}
+                    sx={[
+                      {
+                        width: "20%",
+                        textAlign: "left",
+                        verticalAlign: "top",
+                      },
+                      planCellBackground(plan.title),
+                    ]}
                   >
                     <Box sx={{
                       display: "flex"
@@ -262,13 +258,10 @@ const PricingTable: React.FC<PricingTableProps> = () => {
                     <StyledTableCell
                       key={plan.title}
                       align="center"
-                      sx={{
-                        textAlign: "center",
-                        backgroundColor:
-                          plan.title === SubscriptionPlanEnum.Premium
-                            ? tableBgColorOpaque
-                            : "transparent",
-                      }}
+                      sx={[
+                        { textAlign: "center" },
+                        planCellBackground(plan.title),
+                      ]}
                     >
                       {cellContent}
                     </StyledTableCell>
@@ -285,3 +278,14 @@ const PricingTable: React.FC<PricingTableProps> = () => {
 };
 
 export default PricingTable;
+
+/** The Premium column is tinted, lighter on the light scheme. */
+const planCellBackground = (title: string) => (theme: Theme) =>
+  title === SubscriptionPlanEnum.Premium
+    ? {
+        backgroundColor: primaryColorOpaqueThirty,
+        ...theme.applyStyles("light", {
+          backgroundColor: primaryColorOpaqueTen,
+        }),
+      }
+    : { backgroundColor: "transparent" };

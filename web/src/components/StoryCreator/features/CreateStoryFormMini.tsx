@@ -243,13 +243,13 @@ const CreateStoryFormMini = () => {
               value={ChildGenderEnum.Boy}
               sx={{
                 flex: 1,
-                color: (theme) => theme.palette.text.primary,
+                color: (theme) => theme.vars.palette.text.primary,
                 "&.Mui-selected": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
-                  color: (theme) => theme.palette.text.primary,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
+                  color: (theme) => theme.vars.palette.text.primary,
                 },
                 "&.Mui-selected:hover": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
                 },
               }}
             >
@@ -260,13 +260,13 @@ const CreateStoryFormMini = () => {
               value={ChildGenderEnum.Girl}
               sx={{
                 flex: 1,
-                color: (theme) => theme.palette.text.primary,
+                color: (theme) => theme.vars.palette.text.primary,
                 "&.Mui-selected": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
-                  color: (theme) => theme.palette.text.primary,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
+                  color: (theme) => theme.vars.palette.text.primary,
                 },
                 "&.Mui-selected:hover": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
                 },
               }}
             >

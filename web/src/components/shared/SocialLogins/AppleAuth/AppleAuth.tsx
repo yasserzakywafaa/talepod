@@ -41,25 +41,22 @@ const AppleAuth = (props: AppleAuthProps): JSX.Element => {
       fullWidth
       variant="contained"
       onClick={handleAppleLogin}
-      sx={(theme) => {
-        // Inverts with the theme so the button never disappears into the page:
-        // black on the light parchment background, white on the dark plum one.
-        const isLight = theme.palette.mode === "light";
-        const background = isLight ? "#000000" : "#FFFFFF";
-        const content = isLight ? "#FFFFFF" : "#000000";
-
-        return {
-          display: "flex",
-          justifyContent: "flex-start",
-          textTransform: "none",
-          gap: 2,
-          backgroundColor: background,
-          color: content,
-          "&:hover": {
-            backgroundColor: isLight ? "#1a1a1a" : "#e6e6e6",
-          },
-        };
-      }}
+      // Inverts with the theme so the button never disappears into the page:
+      // white on the dark plum background, black on the light parchment one.
+      sx={(theme) => ({
+        display: "flex",
+        justifyContent: "flex-start",
+        textTransform: "none",
+        gap: 2,
+        backgroundColor: "#FFFFFF",
+        color: "#000000",
+        "&:hover": { backgroundColor: "#e6e6e6" },
+        ...theme.applyStyles("light", {
+          backgroundColor: "#000000",
+          color: "#FFFFFF",
+          "&:hover": { backgroundColor: "#1a1a1a" },
+        }),
+      })}
     >
       <AppleIcon />
       {t("continueWithApple")}
