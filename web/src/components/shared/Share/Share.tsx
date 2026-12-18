@@ -1,3 +1,5 @@
+import APP_CONSTANTS from "src/application/shared/app_constants";
+import { useLocation } from "react-router-dom";
 import { Box } from "@mui/material";
 
 import { Story } from "src/components/StoryCreator/store/state";
@@ -16,7 +18,8 @@ interface ShareStory {
 }
 
 const Share = (props: ShareStory) => {
-  const url = props.url || window.location.href;
+  const { pathname, search } = useLocation();
+  const url = props.url || `${APP_CONSTANTS.APP_URL}${pathname}${search}`;
 
   //   const handleNativeShareStory = async (): Promise<void> => {
   //     if (navigator.share) {

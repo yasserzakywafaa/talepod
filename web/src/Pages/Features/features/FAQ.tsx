@@ -54,19 +54,19 @@ export default function FAQ() {
   const linkComponents = {
     createLink: (
       <Link
-        href={`${window.location.origin}${localizedPath(routes.create)}`}
+        href={localizedPath(routes.create)}
         onClick={handleLinkClick("create")}
       />
     ),
     libraryLink: (
       <Link
-        href={`${window.location.origin}${localizedPath(routes.library)}`}
+        href={localizedPath(routes.library)}
         onClick={handleLinkClick("library")}
       />
     ),
     contactLink: (
       <Link
-        href={`${window.location.origin}${localizedPath(routes.contact)}`}
+        href={localizedPath(routes.contact)}
         onClick={handleLinkClick("contact")}
       />
     ),
