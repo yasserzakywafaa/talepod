@@ -57,13 +57,11 @@ const Hero = (props: HeroProps) => {
               <Typography
                 component="span"
                 variant="h1"
-                sx={{
+                sx={(theme) => ({
                   fontSize: "inherit",
-                  color: (theme) =>
-                    theme.palette.mode === "light"
-                      ? "secondary.main"
-                      : "primary.light",
-                }}
+                  color: "primary.light",
+                  ...theme.applyStyles("light", { color: "secondary.main" }),
+                })}
               >
                 {props.pageTitleColored}
               </Typography>

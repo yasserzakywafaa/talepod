@@ -25,7 +25,7 @@ import SettingsMenuButton from "../../SettingsMenuButton";
 import { User } from "src/shared/types/user";
 import UserAccountMenuButton from "../../UserAccountButton";
 import { primaryColor } from "src/application/shared/themes";
-import { useDeviceSize } from "@yasserzakywafaa/client-core/web";
+import useDeviceSize from "src/shared/hooks/useDeviceSize";
 import { useTranslation } from "react-i18next";
 
 interface ApplicationBarMobileViewParams {

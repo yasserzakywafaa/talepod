@@ -17,7 +17,6 @@ import {
   secondaryColorForLightTheme,
 } from "src/application/shared/themes";
 
-import { useAppResolvedThemeMode } from "src/application/hooks/useAppResolvedThemeMode";
 import { useAutoScroll } from "src/shared/hooks/useAutoScroll";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,7 +29,6 @@ const Testimonials = () => {
     returnObjects: true,
   }) as Array<{ name: string; title: string; text: string; image?: string }>;
 
-  const themeMode = useAppResolvedThemeMode();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const { scrollNext, scrollPrev, handleInteraction } = useAutoScroll({
@@ -54,7 +52,7 @@ const Testimonials = () => {
         <Button
           color="primary"
           variant="outlined"
-          sx={{
+          sx={(theme) => ({
             position: "absolute",
             left: 0,
             top: "50%",
@@ -63,12 +61,12 @@ const Testimonials = () => {
             minWidth: "30px",
             maxWidth: "40px",
             transform: "translateY(-50%)",
-            color:
-              themeMode === "light"
-                ? secondaryColorForLightTheme
-                : secondaryColorForDarkTheme,
+            color: secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
-          }}
+            ...theme.applyStyles("light", {
+              color: secondaryColorForLightTheme,
+            }),
+          })}
           aria-label={`${t("features.carousel.previous")}: ${t("features.testimonials.title")}`}
           onClick={() => handleInteraction(scrollPrev)}
         >
@@ -78,7 +76,7 @@ const Testimonials = () => {
         <Button
           color="primary"
           variant="outlined"
-          sx={{
+          sx={(theme) => ({
             position: "absolute",
             right: "0",
             top: "50%",
@@ -87,12 +85,12 @@ const Testimonials = () => {
             minWidth: "30px",
             maxWidth: "40px",
             transform: "translateY(-50%)",
-            color:
-              themeMode === "light"
-                ? secondaryColorForLightTheme
-                : secondaryColorForDarkTheme,
+            color: secondaryColorForDarkTheme,
             backgroundColor: primaryColor,
-          }}
+            ...theme.applyStyles("light", {
+              color: secondaryColorForLightTheme,
+            }),
+          })}
           aria-label={`${t("features.carousel.next")}: ${t("features.testimonials.title")}`}
           onClick={() => handleInteraction(scrollNext)}
         >

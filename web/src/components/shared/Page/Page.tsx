@@ -1,12 +1,12 @@
 import "./Page.scss";
 
 import { CSSProperties, useEffect, useRef } from "react";
-import { Container, ContainerTypeMap } from "@mui/material";
+import { Box, Container, ContainerTypeMap } from "@mui/material";
 import axios from "axios";
 import LoaderSpinner, {
   LoaderComponentNameEnum,
 } from "../Loader/LoaderSpinner";
-import { darkBackground, lightTheme } from "src/application/shared/themes";
+import { darkBackground, parchment100 } from "src/application/shared/themes";
 
 import APP_CONSTANTS from "src/application/shared/app_constants";
 import ApplicationBar from "../ApplicationBar/ApplicationBar";
@@ -25,6 +25,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { trackEvent } from "src/shared/utils/ga4";
 import { PageSeoConfig, usePageSeo } from "@yasserzakywafaa/client-core/web/seo";
 import { MainLandmark } from "./MainLandmark";
+import { ErrorBoundary } from "src/components/shared/ErrorBoundary";
+import { usePrerenderHead } from "./usePrerenderHead";
 
 export interface PageProps {
   title: string;
@@ -40,7 +42,12 @@ export interface PageProps {
   loaderComponentName?: LoaderComponentNameEnum | undefined;
   onRefresh?: () => Promise<void>;
   containerProps?: OverridableComponent<ContainerTypeMap<{}, "div">>;
+  /** Extra head tags for the server-rendered HTML (after the page's own). */
+  prerenderHead?: Array<[string, string]>;
 }
+
+/** Stable reference: usePageSeo lists it as an effect dependency. */
+const getAppUrl = () => APP_CONSTANTS.APP_URL;
 
 const Page = (params: PageProps) => {
   const {
@@ -59,7 +66,7 @@ const Page = (params: PageProps) => {
   } = params;
   const {
     store: {
-      state: { isFetching, themePreference },
+      state: { isFetching },
       setPreviousUrl,
     },
     manager: { handleSetAuthInfo },
@@ -68,6 +75,10 @@ const Page = (params: PageProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const oauthReturnHandledRef = useRef(false);
+  // handleSetAuthInfo is recreated on every render; keep the latest in a ref
+  // so the OAuth effect below does not re-run (and cancel itself) mid-request.
+  const handleSetAuthInfoRef = useRef(handleSetAuthInfo);
+  handleSetAuthInfoRef.current = handleSetAuthInfo;
 
   // While the Google OAuth callback is being processed (the server lands us on
   // "/" with ?authStatus=success before we redirect to the saved return URL),
@@ -87,17 +98,15 @@ const Page = (params: PageProps) => {
 
   useEffect(() => {
     // Update page color
-    localStorage.setItem(
-      APP_CONSTANTS.DESIGN.LOCAL_STORAGE_APP_THEME,
-      themePreference,
-    );
     const themeColorMetaTag = document.getElementById("theme-color");
     themeColorMetaTag &&
       themeColorMetaTag.setAttribute(
         "content",
         resolvedThemeMode === "dark" ? "#14133E" : "#FAF4EA",
       );
+  }, [resolvedThemeMode]);
 
+  useEffect(() => {
     return () => {
       setPreviousUrl(location.pathname);
     };
@@ -111,11 +120,13 @@ const Page = (params: PageProps) => {
     saveReturnUrl(location.pathname + location.search);
   }, [location.pathname, location.search]);
 
+  usePrerenderHead(params);
+
   usePageSeo({
     title,
     noIndex,
     seo,
-    getAppUrl: () => APP_CONSTANTS.APP_URL,
+    getAppUrl,
   });
 
   useEffect(() => {
@@ -136,7 +147,7 @@ const Page = (params: PageProps) => {
           withCredentials: true,
         });
         if (cancelled) return;
-        handleSetAuthInfo({
+        handleSetAuthInfoRef.current({
           isAuthenticated: true,
           user: data,
         });
@@ -151,7 +162,7 @@ const Page = (params: PageProps) => {
     return () => {
       cancelled = true;
     };
-  }, [location.search, navigate, handleSetAuthInfo]);
+  }, [location.search, navigate]);
 
   useEffect(() => {
     // Prevent scrolling while page is loading
@@ -162,14 +173,12 @@ const Page = (params: PageProps) => {
 
   return (
     <>
-      <div
+      <Box
         className="gradient-background"
-        style={{
-          background:
-            resolvedThemeMode === "dark"
-              ? darkBackground
-              : lightTheme.palette.background.default,
-        }}
+        sx={(theme) => ({
+          background: darkBackground,
+          ...theme.applyStyles("light", { background: parchment100 }),
+        })}
       />
       <Container
         // maxWidth={false}
@@ -190,7 +199,10 @@ const Page = (params: PageProps) => {
 
         <ScrollToTopButton />
 
-        <MainLandmark>{children}</MainLandmark>
+        <MainLandmark>
+          {/* A crash in the page's content keeps the header and footer. */}
+          <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>
+        </MainLandmark>
 
         {isPageLoading && (
           <LoaderSpinner loaderComponentName={loaderComponentName} />

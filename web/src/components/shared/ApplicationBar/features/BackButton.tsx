@@ -10,7 +10,7 @@ const BackButton = (props: BackButtonProps) => {
     <IconButton
       aria-label="back-button"
       className="back-button"
-      sx={{ color: (theme) => theme.palette.primary.main }}
+      sx={{ color: (theme) => theme.vars.palette.primary.main }}
       onClick={props.onClick}
     >
       <ArrowBackIosNew fontSize="medium" />

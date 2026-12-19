@@ -5,7 +5,6 @@ import TalePodLogo from "src/assets/images/sleeping_bunny_with_a_moon.webp";
 import TalePodLogoSmall from "src/assets/images/sleeping_bunny_with_a_moon.webp";
 import { routes } from "src/application/routes";
 import { honey300, twilight500 } from "src/application/shared/themes";
-import { useAppResolvedThemeMode } from "src/application/hooks/useAppResolvedThemeMode";
 import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
 import { useNavigate } from "react-router-dom";
 
@@ -27,7 +26,6 @@ export type LogoVariant = "small" | "full";
 const Logo = (props: LogoProps) => {
   const navigate = useNavigate();
   const localizedPath = useLocalizedPath();
-  const themeMode = useAppResolvedThemeMode();
   const {
     variant = "full",
     isText = false,
@@ -53,13 +51,12 @@ const Logo = (props: LogoProps) => {
           lineHeight: 1,
         }}
       >
-        <span
-          style={{
-            color: themeMode === "dark" ? "" : twilight500,
-          }}
+        <Box
+          component="span"
+          sx={(theme) => theme.applyStyles("light", { color: twilight500 })}
         >
           Tale
-        </span>
+        </Box>
         <span
           style={{
             color: honey300,

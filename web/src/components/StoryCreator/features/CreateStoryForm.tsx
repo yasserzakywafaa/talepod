@@ -404,13 +404,13 @@ const CreateStoryForm = () => {
                   : AdultGenderEnum.Male
               }
               sx={{
-                color: (theme) => theme.palette.text.primary,
+                color: (theme) => theme.vars.palette.text.primary,
                 "&.Mui-selected": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
-                  color: (theme) => theme.palette.text.primary,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
+                  color: (theme) => theme.vars.palette.text.primary,
                 },
                 "&.Mui-selected:hover": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
                 },
               }}
             >
@@ -426,13 +426,13 @@ const CreateStoryForm = () => {
                   : AdultGenderEnum.Female
               }
               sx={{
-                color: (theme) => theme.palette.text.primary,
+                color: (theme) => theme.vars.palette.text.primary,
                 "&.Mui-selected": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
-                  color: (theme) => theme.palette.text.primary,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
+                  color: (theme) => theme.vars.palette.text.primary,
                 },
                 "&.Mui-selected:hover": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
                 },
               }}
             >

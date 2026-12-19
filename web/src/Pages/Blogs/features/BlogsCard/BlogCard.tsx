@@ -49,7 +49,7 @@ const StoryCard = (props: BlogCard) => {
       sx={{
         mb: 2,
         ":hover": {
-          boxShadow: (theme) => `2px 2px 3px ${theme.palette.primary.main}`,
+          boxShadow: (theme) => `2px 2px 3px ${theme.vars.palette.primary.main}`,
           transform: "scale(1.01)",
           transition: "200ms",
         },
@@ -106,7 +106,7 @@ const StoryCard = (props: BlogCard) => {
             pl: 1,
             pr: 1,
             width: "100%",
-            color: (theme) => theme.palette.secondary.main
+            color: (theme) => theme.vars.palette.secondary.main
           }}>
           <Box
             className="story-card-tags-wrapper"

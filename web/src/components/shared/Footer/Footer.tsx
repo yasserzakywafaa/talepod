@@ -10,11 +10,13 @@ import mascotBunny from "src/assets/images/sleeping_bunny_with_a_moon.webp";
 import { routes } from "src/application/routes";
 import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
 import { useNavigate } from "react-router-dom";
+import { useNow } from "src/shared/hooks/useNow";
 import { useTranslation } from "react-i18next";
 
 const Footer = () => {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
+  const now = useNow();
   const localizedPath = useLocalizedPath();
 
   const landingLinks = [
@@ -203,7 +205,7 @@ const Footer = () => {
           fontSize: 12,
         }}
       >
-        <span>© {new Date().getFullYear()} TalePod</span>
+        <span>© {now.getFullYear()} TalePod</span>
         <span>·</span>
         <Link
           href={localizedPath(routes.privacyPolicy)}
