@@ -47,6 +47,7 @@ export const usePricing = () => {
       state: {
         auth: { user, isAuthenticated },
         userType: { isFreeUser, isPremiumUser },
+        isFetchingUserInfo,
       },
     },
     manager: { handleIsFetching },
@@ -230,6 +231,8 @@ export const usePricing = () => {
       : null;
 
   const handleBuyStory = async () => {
+    // Session check still running: don't open the register modal yet.
+    if (isFetchingUserInfo) return;
     if (!isAuthenticated) {
       handleToggleRegisterModal();
       return;
@@ -261,6 +264,7 @@ export const usePricing = () => {
   const handleOnSubscribeClick = async (
     subscriptionPlan: SubscriptionPlanEnum,
   ) => {
+    if (isFetchingUserInfo) return;
     if (!isAuthenticated) {
       handleToggleRegisterModal();
       return;

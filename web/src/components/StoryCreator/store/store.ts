@@ -6,7 +6,7 @@ import {
   getStoryCreatorInitialState,
 } from "./state";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { routes } from "src/application/routes";
 import { consumeCreateDraft } from "src/shared/utils/authReturn";
 
@@ -25,28 +25,35 @@ type CreateDraft = Partial<{
 }>;
 
 const useStoryCreatorStore = (): StoryCreatorStore => {
-  const [state, setState] = useState<StoryCreatorInitialState>(() => {
+  // Same values on the server and the first client render (hydration-safe).
+  const [state, setState] = useState<StoryCreatorInitialState>(() =>
+    getStoryCreatorInitialState({ deterministic: true }),
+  );
+  const appliedClientDefaultsRef = useRef(false);
+
+  // After mount: random defaults, ?style=, and the saved draft (client only).
+  useEffect(() => {
+    if (appliedClientDefaultsRef.current) return;
+    appliedClientDefaultsRef.current = true;
+
     const initial = getStoryCreatorInitialState();
     // Only the page-scoped provider on /create restores a saved draft; the
     // app-global provider also mounts on "/" (where OAuth lands) and would
     // otherwise consume it first. consumeCreateDraft() removes it once read.
-    if (
-      typeof window === "undefined" ||
-      window.location.pathname !== routes.create
-    ) {
-      return initial;
-    }
-    const draft = consumeCreateDraft() as CreateDraft | null;
-    if (!draft) return initial;
-    return {
-      ...initial,
-      format: draft.format ?? initial.format,
-      artStyle: draft.artStyle ?? initial.artStyle,
-      avatarId: draft.avatarId ?? initial.avatarId,
-      profileInfo: { ...initial.profileInfo, ...draft.profileInfo },
-      storyParams: { ...initial.storyParams, ...draft.storyParams },
-    };
-  });
+    const draft =
+      window.location.pathname === routes.create
+        ? (consumeCreateDraft() as CreateDraft | null)
+        : null;
+
+    setState((prev) => ({
+      ...prev,
+      format: draft?.format ?? initial.format,
+      artStyle: draft?.artStyle ?? prev.artStyle,
+      avatarId: draft?.avatarId ?? prev.avatarId,
+      profileInfo: { ...initial.profileInfo, ...draft?.profileInfo },
+      storyParams: { ...initial.storyParams, ...draft?.storyParams },
+    }));
+  }, []);
 
   const updateState = (newState: StoryCreatorInitialState) => {
     setState(newState);

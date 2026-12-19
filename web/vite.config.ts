@@ -32,6 +32,10 @@ export default defineConfig(({ mode }) => {
       port: Number(env.REACT_APP_PORT || 1601),
     },
     envPrefix: "REACT_APP_",
+    // Date-dependent markup renders the build date until hydrated (useNow).
+    define: {
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    },
     resolve: {
       alias: {
         src: path.resolve(__dirname, "src"),

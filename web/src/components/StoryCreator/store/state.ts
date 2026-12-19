@@ -198,24 +198,35 @@ export const userAudioVoiceNames: AudioUserVoice[] = [
  * format. Read at store-init time — the create provider is page-scoped, so the
  * URL is correct here and there's no effect-ordering race with the manager.
  */
-const getInitialStoryFormat = (): StoryFormat => {
-  if (typeof window !== "undefined") {
+const getInitialStoryFormat = (deterministic: boolean): StoryFormat => {
+  if (!deterministic && typeof window !== "undefined") {
     const style = new URLSearchParams(window.location.search).get("style");
     if (style === "comic" || style === "long") return style;
   }
   return "comic";
 };
 
-export const getStoryCreatorInitialState = (): StoryCreatorInitialState => {
+/** First item when deterministic (server + first client render), else random. */
+const pick = <T,>(list: readonly T[], deterministic: boolean): T =>
+  deterministic ? list[0] : list[Math.floor(Math.random() * list.length)];
+
+/**
+ * `deterministic: true` gives the same values on the server and on the first
+ * client render (no random picks, no URL read), so prerendered pages hydrate
+ * cleanly. The store then applies the random defaults after mount.
+ */
+export const getStoryCreatorInitialState = ({
+  deterministic = false,
+}: { deterministic?: boolean } = {}): StoryCreatorInitialState => {
   return {
     isFetching: false,
     isStorySettingsExpanded: false,
-    format: getInitialStoryFormat(),
+    format: getInitialStoryFormat(deterministic),
     artStyle: DEFAULT_ART_STYLE_ID,
     profileInfo: {
       name: "",
-      gender: Genders[Math.floor(Math.random() * Genders.length)],
-      age: Math.floor(Math.random() * 10),
+      gender: pick(Genders, deterministic),
+      age: deterministic ? 5 : Math.floor(Math.random() * 10),
       interests: "",
       // language: Languages[Math.floor(Math.random() * Languages.length)],
       language: Languages[0],
@@ -228,10 +239,9 @@ export const getStoryCreatorInitialState = (): StoryCreatorInitialState => {
       minWords: 400,
       maxWords: 600,
       totalWords: 500,
-      moral: Morals[Math.floor(Math.random() * Morals.length)],
-      tone: Tones[Math.floor(Math.random() * Tones.length)],
-      environment:
-        Environments[Math.floor(Math.random() * Environments.length)],
+      moral: pick(Morals, deterministic),
+      tone: pick(Tones, deterministic),
+      environment: pick(Environments, deterministic),
     },
     createStory: {
       isFetching: false,

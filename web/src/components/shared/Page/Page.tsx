@@ -75,6 +75,10 @@ const Page = (params: PageProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const oauthReturnHandledRef = useRef(false);
+  // handleSetAuthInfo is recreated on every render; keep the latest in a ref
+  // so the OAuth effect below does not re-run (and cancel itself) mid-request.
+  const handleSetAuthInfoRef = useRef(handleSetAuthInfo);
+  handleSetAuthInfoRef.current = handleSetAuthInfo;
 
   // While the Google OAuth callback is being processed (the server lands us on
   // "/" with ?authStatus=success before we redirect to the saved return URL),
@@ -143,7 +147,7 @@ const Page = (params: PageProps) => {
           withCredentials: true,
         });
         if (cancelled) return;
-        handleSetAuthInfo({
+        handleSetAuthInfoRef.current({
           isAuthenticated: true,
           user: data,
         });
@@ -158,7 +162,7 @@ const Page = (params: PageProps) => {
     return () => {
       cancelled = true;
     };
-  }, [location.search, navigate, handleSetAuthInfo]);
+  }, [location.search, navigate]);
 
   useEffect(() => {
     // Prevent scrolling while page is loading
