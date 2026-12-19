@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "A PWA to create custom bedtime stories, powered by AI",
   "private": true,
+  "type": "module",
   "author": "Yasser Zaky",
   "homepage": "/",
   "license": "MIT",
