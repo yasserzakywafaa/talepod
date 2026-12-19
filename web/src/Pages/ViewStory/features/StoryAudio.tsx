@@ -136,7 +136,7 @@ const StoryAudio: FC = () => {
             component="h3"
             sx={{
               fontSize: "1.25rem",
-              color: (theme) => theme.palette.primary.main,
+              color: (theme) => theme.vars.palette.primary.main,
             }}
           >
             {t("reader.audio.createHeading")}
@@ -218,7 +218,7 @@ const StoryAudio: FC = () => {
             variant="h6"
             component="h6"
             gutterBottom
-            sx={{ color: (theme) => theme.palette.primary.main }}
+            sx={{ color: (theme) => theme.vars.palette.primary.main }}
           >
             {t("reader.audio.listenHeading")}
           </Typography>

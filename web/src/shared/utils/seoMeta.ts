@@ -29,10 +29,6 @@ function getOrCreateMetaByProperty(property: string): HTMLMetaElement {
   return meta;
 }
 
-function getOrCreateMetaById(id: string): HTMLMetaElement | null {
-  return document.getElementById(id) as HTMLMetaElement | null;
-}
-
 function getOrCreateCanonicalLink(): HTMLLinkElement {
   let link = document.querySelector(
     'link[rel="canonical"]',
@@ -77,19 +73,19 @@ export function applyPageSeoMeta({
   const resolvedOgDescription = ogDescription ?? description;
 
   if (resolvedOgTitle) {
-    getOrCreateMetaById("og-title")?.setAttribute("content", resolvedOgTitle);
-    getOrCreateMetaById("twitter-title")?.setAttribute(
+    getOrCreateMetaByProperty("og:title").setAttribute("content", resolvedOgTitle);
+    getOrCreateMetaByName("twitter:title").setAttribute(
       "content",
       resolvedOgTitle,
     );
   }
 
   if (resolvedOgDescription) {
-    getOrCreateMetaById("og-description")?.setAttribute(
+    getOrCreateMetaByProperty("og:description").setAttribute(
       "content",
       resolvedOgDescription,
     );
-    getOrCreateMetaById("twitter-description")?.setAttribute(
+    getOrCreateMetaByName("twitter:description").setAttribute(
       "content",
       resolvedOgDescription,
     );

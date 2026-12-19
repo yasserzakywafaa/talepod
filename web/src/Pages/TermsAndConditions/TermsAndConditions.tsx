@@ -1,3 +1,4 @@
+import APP_CONSTANTS from "src/application/shared/app_constants";
 import {
   Box,
   Container,
@@ -490,7 +491,7 @@ const TermsAndConditions = () => {
                     href={localizedPath(routes.contact)}
                     onClick={handleLinkClick(localizedPath(routes.contact))}
                   >
-                    {`${window.location.origin}/contact`}
+                    {`${APP_CONSTANTS.APP_URL}/contact`}
                   </Link>
                 }
               />

@@ -1,3 +1,5 @@
+import APP_CONSTANTS from "src/application/shared/app_constants";
+import { useLocation } from "react-router-dom";
 import { SpeedDial, SpeedDialAction } from "@mui/material";
 import {
   FacebookShareButton,
@@ -15,7 +17,8 @@ interface ShareFloatingStory {
 }
 
 export const ShareFloating = (props: ShareFloatingStory) => {
-  const url = props.url || window.location.href;
+  const { pathname, search } = useLocation();
+  const url = props.url || `${APP_CONSTANTS.APP_URL}${pathname}${search}`;
 
   return (
     <SpeedDial

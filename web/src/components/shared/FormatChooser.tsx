@@ -108,15 +108,13 @@ const FormatChooser: FC<FormatChooserProps> = ({
                   width: 36,
                   height: 36,
                   borderRadius: "10px",
-                  background: sel
-                    ? honey400
-                    : theme.palette.mode === "light"
-                      ? parchment200
-                      : surface2Dark,
+                  background: sel ? honey400 : surface2Dark,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
+                  ...(!sel &&
+                    theme.applyStyles("light", { background: parchment200 })),
                 })}
               >
                 <it.icon
@@ -156,19 +154,17 @@ const FormatChooser: FC<FormatChooserProps> = ({
                   width: 22,
                   height: 22,
                   borderRadius: "50%",
-                  border: sel
-                    ? "none"
-                    : `1.5px solid ${
-                        theme.palette.mode === "light"
-                          ? borderStrongLight
-                          : borderStrongDark
-                      }`,
+                  border: sel ? "none" : `1.5px solid ${borderStrongDark}`,
                   background: sel ? honey400 : "transparent",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
                   marginTop: "4px",
+                  ...(!sel &&
+                    theme.applyStyles("light", {
+                      border: `1.5px solid ${borderStrongLight}`,
+                    })),
                 })}
               >
                 {sel && <CheckRounded sx={{ fontSize: 14, color: "#fff" }} />}

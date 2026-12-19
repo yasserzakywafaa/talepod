@@ -28,11 +28,12 @@ const PayPerStoryCallout: React.FC = () => {
     <Box sx={{ width: "100%", maxWidth: 1180, mx: "auto" }}>
       <Box
         sx={(theme) => ({
-          backgroundColor: theme.palette.background.paper,
+          backgroundColor: theme.vars.palette.background.paper,
           borderRadius: "var(--r-xl, 20px)",
-          border: `1.5px dashed ${
-            theme.palette.mode === "light" ? borderStrongLight : borderStrongDark
-          }`,
+          border: `1.5px dashed ${borderStrongDark}`,
+          ...theme.applyStyles("light", {
+            borderColor: borderStrongLight,
+          }),
           p: { xs: 2.5, sm: "26px 32px" },
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },

@@ -107,17 +107,12 @@ const ViewStoryPage: React.FC = () => {
       .namedItem("description");
     metaTag?.setAttribute("content", description);
 
-    const ogTitleMetaTag = document.getElementById("og-title");
-    const ogDescriptionMetaTag = document.getElementById("og-description");
-    ogTitleMetaTag?.setAttribute("content", story.title);
-    ogDescriptionMetaTag?.setAttribute("content", description);
-
-    const twitterTitleMetaTag = document.getElementById("twitter-title");
-    const twitterDescriptionMetaTag = document.getElementById(
-      "twitter-description",
-    );
-    twitterTitleMetaTag?.setAttribute("content", story.title);
-    twitterDescriptionMetaTag?.setAttribute("content", description);
+    const setMeta = (selector: string, content: string) =>
+      document.head.querySelector(selector)?.setAttribute("content", content);
+    setMeta('meta[property="og:title"]', story.title);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[name="twitter:title"]', story.title);
+    setMeta('meta[name="twitter:description"]', description);
   };
 
   useEffect(() => {

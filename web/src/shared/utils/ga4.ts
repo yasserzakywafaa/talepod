@@ -1,5 +1,5 @@
 import APP_CONSTANTS from "src/application/shared/app_constants";
-import { isPrerendering } from "src/shared/utils/prerender";
+import { isServerRendering } from "@yasserzakywafaa/client-core/web/framework";
 import { createGa4Tracker } from "@yasserzakywafaa/client-core/web";
 import type { LoadGa4Options } from "@yasserzakywafaa/client-core/web/analytics";
 
@@ -50,7 +50,7 @@ declare global {
 export const isGa4Enabled = (): boolean =>
   APP_CONSTANTS.IS_PROD &&
   Boolean(APP_CONSTANTS.GOOGLE_ANALYTICS_ID) &&
-  !isPrerendering();
+  !isServerRendering();
 
 const cspNonce = (): string | undefined =>
   typeof document === "undefined"

@@ -6,7 +6,7 @@ import END_POINTS from "src/application/shared/endpoints";
 import { PaymentStore } from "./store";
 import { getAxiosError } from "src/shared/utils/getAxiosError";
 import { redirectToStripeCheckout } from "@yasserzakywafaa/client-core/web";
-import { isPrerendering } from "src/shared/utils/prerender";
+import { isServerRendering } from "@yasserzakywafaa/client-core/web/framework";
 import { routes } from "src/application/routes";
 import { useApplicationContext } from "src/application/store/Provider";
 
@@ -33,7 +33,7 @@ export const usePaymentManager = (store: PaymentStore): PaymentManager => {
   } = useApplicationContext();
 
   const setUp = async () => {
-    if (isPrerendering()) return;
+    if (isServerRendering()) return;
 
     handleGetPublishableKey();
     handleGetPricesList();
@@ -113,7 +113,7 @@ export const usePaymentManager = (store: PaymentStore): PaymentManager => {
     options?: { mode?: "payment" | "subscription"; credits?: number },
   ): Promise<any> => {
     if (!user) return;
-    if (isPrerendering()) return;
+    if (isServerRendering()) return;
 
     try {
       // Create a Checkout Session on the server and redirect to the hosted URL.

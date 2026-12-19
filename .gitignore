@@ -50,3 +50,9 @@ yarn-error.log*
 .elasticbeanstalk/*
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
+
+# React Router typegen
+.react-router/
+
+# Vercel preset result
+.vercel/

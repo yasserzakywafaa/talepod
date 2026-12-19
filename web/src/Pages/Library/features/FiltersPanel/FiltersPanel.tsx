@@ -217,15 +217,15 @@ const FiltersPanel: React.FC = (): JSX.Element => {
             <ToggleButton
               value={AdultGenderEnum.Male}
               sx={{
-                color: (theme) => theme.palette.text.primary,
+                color: (theme) => theme.vars.palette.text.primary,
                 borderColor: "divider",
                 width: { xs: "50%" },
                 "&.Mui-selected": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
-                  color: (theme) => theme.palette.text.primary,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
+                  color: (theme) => theme.vars.palette.text.primary,
                 },
                 "&.Mui-selected:hover": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
                 },
               }}
             >
@@ -235,15 +235,15 @@ const FiltersPanel: React.FC = (): JSX.Element => {
             <ToggleButton
               value={AdultGenderEnum.Female}
               sx={{
-                color: (theme) => theme.palette.text.primary,
+                color: (theme) => theme.vars.palette.text.primary,
                 borderColor: "divider",
                 width: { xs: "50%" },
                 "&.Mui-selected": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
-                  color: (theme) => theme.palette.text.primary,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
+                  color: (theme) => theme.vars.palette.text.primary,
                 },
                 "&.Mui-selected:hover": {
-                  backgroundColor: (theme) => theme.palette.primary.main,
+                  backgroundColor: (theme) => theme.vars.palette.primary.main,
                 },
               }}
             >
@@ -371,7 +371,7 @@ const FiltersPanel: React.FC = (): JSX.Element => {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: (theme) => `1px solid ${theme.palette.text.primary}`
+            borderTop: (theme) => `1px solid ${theme.vars.palette.text.primary}`
           }}>
           <Button
             size="small"

@@ -11,6 +11,7 @@ import { ErrorOutlineOutlined, MenuBookOutlined } from "@mui/icons-material";
 import { routes } from "src/application/routes";
 import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
 import { useGenerationContext } from "./Provider";
+import { useHydrated } from "@yasserzakywafaa/client-core/web/framework";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -29,6 +30,7 @@ const GenerationProgressChip = () => {
     store: { job },
     manager: { dismissGeneration },
   } = useGenerationContext();
+  const hydrated = useHydrated();
 
   const formatLabel =
     job?.format === "comic"
@@ -153,7 +155,7 @@ const GenerationProgressChip = () => {
 
   return (
     <Snackbar
-      open={!!job}
+      open={hydrated && !!job}
       color="info"
       anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       // A pending generation never auto-hides; ready/failed are dismissed by

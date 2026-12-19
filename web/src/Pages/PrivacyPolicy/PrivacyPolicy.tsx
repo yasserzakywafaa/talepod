@@ -1,3 +1,4 @@
+import APP_CONSTANTS from "src/application/shared/app_constants";
 import "./PrivacyPolicy.scss";
 
 import {
@@ -164,7 +165,7 @@ const PrivacyPolicyPage = () => {
                     href={localizedPath(routes.features)}
                     onClick={handleLinkClick(localizedPath(routes.features))}
                   >
-                    {window.location.origin}
+                    {APP_CONSTANTS.APP_URL}
                   </Link>
                 }
               />

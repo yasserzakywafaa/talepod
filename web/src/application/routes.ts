@@ -1,4 +1,7 @@
-import { getPrerenderPaths } from "@yasserzakywafaa/client-core/web/i18n";
+import {
+  getPrerenderPaths,
+  parseLocalizedPathname,
+} from "@yasserzakywafaa/client-core/web/i18n";
 
 const landingPageSegments = {
   bedtimeStoriesForKids: "bedtime-stories-for-kids",
@@ -36,7 +39,7 @@ const publicPages = {
 export type PublicPageSegment = (typeof publicPages)[keyof typeof publicPages];
 
 export const routes = {
-  /** Root path redirects to the active locale via LocaleRedirect. */
+  /** Root path redirects to the active locale (app/routes/localeRedirect.tsx). */
   root: "/",
   ...publicPages,
   /** One blog post (a segment, like the public pages): localizedPath(routes.blogPost(slug)). */
@@ -94,3 +97,13 @@ export const prerenderPaths: string[] = getPrerenderPaths(ALL_PUBLIC_SEGMENTS);
 
 /** URLs written to the sitemap (locales × indexable public pages). */
 export const sitemapPaths: string[] = getPrerenderPaths(INDEXABLE_SEGMENTS);
+
+/**
+ * Paths with prerendered or server-rendered HTML: "/" and every locale page
+ * (incl. blog posts). Everything else (login, dashboard, stories) is the SPA
+ * fallback.
+ */
+export const isPrerenderedPath = (pathname: string): boolean => {
+  const path = pathname.replace(/\/+$/, "") || routes.root;
+  return path === routes.root || parseLocalizedPathname(path).locale !== null;
+};
