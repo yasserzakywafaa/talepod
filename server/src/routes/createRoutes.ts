@@ -1,15 +1,38 @@
 import END_POINTS from "../models/endpoints";
 import OpenAIController from "../controllers/OpenAIController";
 import { Router } from "express";
+import {
+  aiCreateLimiter,
+  validateCreateBlog,
+  validateCreateImages,
+  validateCreateStory,
+  validateCreateStoryAudio,
+  validateCreateStorySeo,
+} from "../middleware/createValidation";
+import { requireOwnStoryInBody } from "../middleware/ownership";
 
+// Auth (and admin for blog) is enforced for these paths by `apiGuard` in
+// server.ts; these add input checks, ownership and a per-user rate limit.
 const createRouter = Router();
 
 const mountCreate = (pathStory: string, pathSeo: string, pathAudio: string, pathImages: string, pathBlog: string) => {
-  createRouter.post(pathStory, OpenAIController.createStory);
-  createRouter.post(pathSeo, OpenAIController.createStorySeo);
-  createRouter.post(pathAudio, OpenAIController.createStoryAudio);
-  createRouter.post(pathImages, OpenAIController.createImages);
-  createRouter.post(pathBlog, OpenAIController.createBlog);
+  createRouter.post(pathStory, validateCreateStory, aiCreateLimiter, OpenAIController.createStory);
+  createRouter.post(
+    pathSeo,
+    validateCreateStorySeo,
+    requireOwnStoryInBody("storyId"),
+    aiCreateLimiter,
+    OpenAIController.createStorySeo,
+  );
+  createRouter.post(
+    pathAudio,
+    validateCreateStoryAudio,
+    requireOwnStoryInBody("storyId"),
+    aiCreateLimiter,
+    OpenAIController.createStoryAudio,
+  );
+  createRouter.post(pathImages, validateCreateImages, aiCreateLimiter, OpenAIController.createImages);
+  createRouter.post(pathBlog, validateCreateBlog, aiCreateLimiter, OpenAIController.createBlog);
 };
 
 mountCreate(
