@@ -349,8 +349,10 @@ export const createImages = async (
       imageUrl && imageUrls.push(imageUrl);
     }
 
+    // Never log `request`: it carries cookies and the signed-in user document.
     console.log("ℹ️  Image create successfully", {
-      request,
+      numImages,
+      userId: (request as { user?: { _id?: unknown } }).user?._id,
       response: imageUrls,
       MODEL_NAME: CONFIG.OPENROUTER_IMAGES_MODEL,
     });

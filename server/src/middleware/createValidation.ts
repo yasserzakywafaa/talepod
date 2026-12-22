@@ -70,9 +70,14 @@ export const toSafeFileName = (input: string): string => {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^A-Za-z0-9_-]+/g, "_")
     .replace(/_+/g, "_")
-    .replace(/^[^A-Za-z0-9]+/, "")
-    .slice(0, 120);
-  return SAFE_FILE_NAME.test(cleaned) ? cleaned : `story_${Date.now().toString(36)}`;
+    .replace(/^[^A-Za-z0-9]+/, "");
+  // Clients end the name with a random suffix; keep the tail (not the head)
+  // when shortening so two long titles cannot share a file / S3 key.
+  const shortened =
+    cleaned.length <= 120
+      ? cleaned
+      : `${cleaned.slice(0, 60).replace(/_+$/, "")}_${cleaned.slice(-59).replace(/^_+/, "")}`;
+  return SAFE_FILE_NAME.test(shortened) ? shortened : `story_${Date.now().toString(36)}`;
 };
 
 export const validateCreateStoryAudio: RequestHandler = (request, response, next) => {

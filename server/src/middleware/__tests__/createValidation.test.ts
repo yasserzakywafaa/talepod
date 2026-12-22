@@ -51,6 +51,15 @@ describe("audio file names are made safe, not refused", () => {
     }
     expect(toSafeFileName("../etc/passwd")).toBe("etc_passwd");
   });
+
+  it("keeps the random suffix when shortening long names", () => {
+    const title = "a_very_long_story_title_".repeat(8);
+    const one = toSafeFileName(`${title}Mia_k3j9x1`);
+    const two = toSafeFileName(`${title}Mia_p0q8z2`);
+    expect(one.length).toBeLessThanOrEqual(120);
+    expect(one.endsWith("k3j9x1")).toBe(true);
+    expect(one).not.toBe(two);
+  });
 });
 
 describe("audio file names", () => {
