@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { SAFE_FILE_NAME, storyRequestError, validateCreateImages } from "../createValidation";
+import { SAFE_FILE_NAME, storyRequestError, toSafeFileName, validateCreateImages } from "../createValidation";
 import { buildCreateStoryPrompt, StoryPromptInputError } from "../../services/create/storyPrompt";
 
 const good = {
@@ -40,6 +40,16 @@ describe("buildCreateStoryPrompt", () => {
   it("builds without a language (defaults to English)", () => {
     const { language: _language, ...profileInfo } = good.profileInfo;
     expect(buildCreateStoryPrompt({ ...good, profileInfo } as never)).toContain("Mia");
+  });
+});
+
+describe("audio file names are made safe, not refused", () => {
+  it("keeps titles with accents, punctuation and spaces usable", () => {
+    expect(toSafeFileName("la_fée_et_le_dragon!_Zoë Ann_x7k2")).toBe("la_fee_et_le_dragon_Zoe_Ann_x7k2");
+    for (const bad of ["../etc/passwd", "a/b", ".hidden", "x".repeat(200), "你好"]) {
+      expect(SAFE_FILE_NAME.test(toSafeFileName(bad))).toBe(true);
+    }
+    expect(toSafeFileName("../etc/passwd")).toBe("etc_passwd");
   });
 });
 

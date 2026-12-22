@@ -193,13 +193,16 @@ const authedUserId = (request: Request): string | undefined => {
   return id ? String(id) : undefined;
 };
 
+/**
+ * Stripe metadata (set by the server at checkout) decides when present; the
+ * id on the profile is only a fallback for subscriptions without metadata.
+ */
 const ownsSubscription = (request: Request, subscription: Stripe.Subscription) => {
   const userId = authedUserId(request);
-  return (
-    !!userId &&
-    (subscription.metadata?.userId === userId ||
-      authedUser(request)?.subscription?.id === subscription.id)
-  );
+  if (!userId) return false;
+  if (subscription.metadata?.userId) return subscription.metadata.userId === userId;
+  const ownId = authedUser(request)?.subscription?.id;
+  return !!ownId && ownId === subscription.id;
 };
 
 /** Forged events are impossible only with a secret and a signature. */

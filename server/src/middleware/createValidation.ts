@@ -60,12 +60,26 @@ export const validateCreateStorySeo: RequestHandler = (request, response, next) 
 /** Used as a file name on disk and in S3: no paths, no traversal. */
 export const SAFE_FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;
 
+/**
+ * Clients build the name from the story title and child's name (accents,
+ * punctuation, spaces): turn it into a safe one instead of refusing it.
+ */
+export const toSafeFileName = (input: string): string => {
+  const cleaned = input
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9_-]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^[^A-Za-z0-9]+/, "")
+    .slice(0, 120);
+  return SAFE_FILE_NAME.test(cleaned) ? cleaned : `story_${Date.now().toString(36)}`;
+};
+
 export const validateCreateStoryAudio: RequestHandler = (request, response, next) => {
   const { storyText, fileName, audioFileVoice } = request.body ?? {};
   if (!isNonEmptyString(storyText, 60_000)) return reject(response, "storyText is required");
-  if (typeof fileName !== "string" || !SAFE_FILE_NAME.test(fileName)) {
-    return reject(response, "fileName may only contain letters, digits, '-' and '_'");
-  }
+  if (typeof fileName !== "string" || fileName.length > 1_000) return reject(response, "fileName is required");
+  request.body.fileName = toSafeFileName(fileName);
   if (!optionalString(audioFileVoice, 40)) return reject(response, "audioFileVoice must be a string");
   next();
 };

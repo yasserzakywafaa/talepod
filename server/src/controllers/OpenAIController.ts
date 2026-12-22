@@ -47,7 +47,14 @@ export const createStory = async (
   next: NextFunction,
 ) => {
   const clientStoryPrompt = request.body.storyPrompt as string | undefined;
-  const profileInfo = request.body.profileInfo as ProfileInfo;
+  // Language is optional for the prompt, but the saved story needs it (the
+  // story cards read language.value): default it once, here, for both.
+  const rawProfileInfo = request.body.profileInfo as ProfileInfo | undefined;
+  const profileInfo = (
+    rawProfileInfo && typeof rawProfileInfo === "object" && !Array.isArray(rawProfileInfo)
+      ? { ...rawProfileInfo, language: rawProfileInfo.language ?? { name: "English", value: "" } }
+      : rawProfileInfo
+  ) as ProfileInfo;
   const storyParams = request.body.storyParams as StoryParams;
   // The signed-in user (set by authMiddleware), never the body: a body
   // `userInfo._id` let anyone spend another account's credits.
