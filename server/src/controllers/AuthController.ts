@@ -6,7 +6,7 @@ import {
 } from "../models/types";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "../middleware/authMiddleware";
-import { pickProfileUpdate } from "../utils/profileUpdate";
+import { pickProfileUpdate } from "@yasserzakywafaa/server-core";
 import { deleteUserAccount } from "../services/userDeletionService";
 import { DELETE_ACCOUNT_CONFIRMATION_PHRASE } from "../constants/deleteAccount";
 import {
