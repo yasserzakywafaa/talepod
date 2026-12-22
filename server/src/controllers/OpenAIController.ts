@@ -1,3 +1,4 @@
+import { SupportedLanguages } from "../utils/languages";
 import { NextFunction, Request, Response } from "express";
 import {
   ProfileInfo,
@@ -28,7 +29,10 @@ import {
   resolveAvatarMeta,
   validateUserCanCreate,
 } from "../services/create/story";
-import { buildCreateStoryPrompt } from "../services/create/storyPrompt";
+import {
+  buildCreateStoryPrompt,
+  StoryPromptInputError,
+} from "../services/create/storyPrompt";
 import {
   generateImage,
   handleGenerateStoryImages,
@@ -44,9 +48,18 @@ export const createStory = async (
   next: NextFunction,
 ) => {
   const clientStoryPrompt = request.body.storyPrompt as string | undefined;
-  const profileInfo = request.body.profileInfo as ProfileInfo;
+  // Language is optional for the prompt, but the saved story needs it (the
+  // story cards read language.value): default it once, here, for both.
+  const rawProfileInfo = request.body.profileInfo as ProfileInfo | undefined;
+  const profileInfo = (
+    rawProfileInfo && typeof rawProfileInfo === "object" && !Array.isArray(rawProfileInfo)
+      ? { ...rawProfileInfo, language: rawProfileInfo.language ?? { name: "English", value: SupportedLanguages.en } }
+      : rawProfileInfo
+  ) as ProfileInfo;
   const storyParams = request.body.storyParams as StoryParams;
-  const userInfo = request.body.userInfo as User;
+  // The signed-in user (set by authMiddleware), never the body: a body
+  // `userInfo._id` let anyone spend another account's credits.
+  const authedUser = (request as Request & { user?: User }).user;
   // Absent on pre-V2 clients → defaults to "long" for back-compat.
   const format = (request.body.format as StoryFormat) ?? "long";
   // Chosen illustration style id; resolved to the default style if absent.
@@ -65,9 +78,23 @@ export const createStory = async (
    * Once the store builds have rolled over, this fallback can go and the
    * field can be rejected outright.
    */
-  const storyPrompt =
-    clientStoryPrompt ??
-    buildCreateStoryPrompt({ profileInfo, storyParams, format });
+  if (!authedUser?._id) {
+    response.status(401).json({ message: "Not signed in" });
+    return;
+  }
+
+  let storyPrompt: string;
+  try {
+    storyPrompt =
+      clientStoryPrompt ??
+      buildCreateStoryPrompt({ profileInfo, storyParams, format });
+  } catch (error) {
+    if (error instanceof StoryPromptInputError) {
+      response.status(400).json({ message: error.message });
+      return;
+    }
+    throw error;
+  }
 
   console.log("⌛︎  Creating Story...", {
     request: request.path,
@@ -79,7 +106,7 @@ export const createStory = async (
 
   try {
     const user = (await getDocumentFromDb(
-      new ObjectId(userInfo._id),
+      new ObjectId(String(authedUser._id)),
       DBCollectionsEnum.users,
     )) as User;
 
@@ -323,8 +350,10 @@ export const createImages = async (
       imageUrl && imageUrls.push(imageUrl);
     }
 
+    // Never log `request`: it carries cookies and the signed-in user document.
     console.log("ℹ️  Image create successfully", {
-      request,
+      numImages,
+      userId: (request as { user?: { _id?: unknown } }).user?._id,
       response: imageUrls,
       MODEL_NAME: CONFIG.OPENROUTER_IMAGES_MODEL,
     });

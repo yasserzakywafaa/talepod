@@ -10,6 +10,7 @@ import compression from "compression";
 import contactRoutes from "./routes/contactRoutes";
 import cookieParser from "cookie-parser";
 import createRoutes from "./routes/createRoutes";
+import { apiGuard } from "./middleware/apiGuards";
 import dashboardRoutes from "./routes/dashboardRoutes";
 import handleCorsConfig from "./cors-config";
 import helmet from "helmet";
@@ -73,6 +74,9 @@ const limiter = rateLimit({
 expressApp.use(limiter);
 
 initializePassport();
+
+// Auth/role guards for protected prefixes, before any router (see apiGuards.ts).
+expressApp.use(apiGuard);
 
 expressApp.use(testRoutes);
 expressApp.use(storiesRoutes);

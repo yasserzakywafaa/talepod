@@ -2,6 +2,7 @@ import END_POINTS from "../models/endpoints";
 import { Router } from "express";
 import StoriesController from "../controllers/StoriesController";
 import { authMiddleware } from "../middleware/authMiddleware";
+import { requireSelfOrAdminQuery } from "../middleware/ownership";
 
 const storiesRouter = Router();
 
@@ -28,8 +29,10 @@ storiesRouter.post(
   StoriesController.emailStoryPdf
 );
 
+// Auth for this path (and admin for GET_USERS_STORIES) comes from apiGuard.
 storiesRouter.get(
   END_POINTS.STORIES.GET_ALL_USER_STORIES,
+  requireSelfOrAdminQuery("userId"),
   StoriesController.getAllUserStories
 );
 

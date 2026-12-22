@@ -191,6 +191,7 @@ export const getAllUserStories = async (
     response.status(403).json({
       message: `Your account is ${user.status} and not allowed to view stories previously created!`,
     });
+    return;
   }
 
   try {

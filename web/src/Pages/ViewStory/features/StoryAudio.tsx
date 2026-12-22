@@ -1,3 +1,4 @@
+import { hasAdminRights } from "../../../shared/utils/getUserRoles";
 import {
   Box,
   Button,
@@ -26,7 +27,6 @@ import { AudioPlayer } from "src/components/shared/AudioPlayer/AudioPlayer";
 import { VerifiedBadge } from "src/components/shared/VerifiedBadge";
 import { useApplicationContext } from "src/application/store/Provider";
 import { useOpenaiContext } from "src/components/StoryCreator/features/Openai/store/Provider";
-import { useParams } from "react-router-dom";
 import { useViewStoryContext } from "../store/Provider";
 import { useTranslation } from "react-i18next";
 
@@ -39,7 +39,6 @@ import { useTranslation } from "react-i18next";
  */
 const StoryAudio: FC = () => {
   const { t } = useTranslation("story");
-  const { userId } = useParams<{ userId: string; slug: string }>();
 
   const {
     store: {
@@ -75,14 +74,13 @@ const StoryAudio: FC = () => {
     (voice) => voice.gender === AdultGenderEnum.Male
   );
 
-  const isReadOnlyMode = () => {
-    if (!userId && auth.user?._id === story.author) return false;
-    if (!userId && !story.storyParams.createdByAdmin) return true;
-    if (auth.user?._id !== userId && !story.storyParams.createdByAdmin) {
-      return true;
-    }
-    return false;
-  };
+  // Audio can be created only by the story's author or an admin (the server
+  // refuses anyone else), so hide the controls from other readers.
+  const isReadOnlyMode = () =>
+    !(
+      (auth.user?._id && auth.user._id === story.author) ||
+      hasAdminRights(auth.user)
+    );
 
   const handleOnCreateAudioClick = async () => {
     setIsCreatingAudio(true);
