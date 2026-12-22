@@ -1,3 +1,4 @@
+import { SupportedLanguages } from "../utils/languages";
 import { NextFunction, Request, Response } from "express";
 import {
   ProfileInfo,
@@ -52,7 +53,7 @@ export const createStory = async (
   const rawProfileInfo = request.body.profileInfo as ProfileInfo | undefined;
   const profileInfo = (
     rawProfileInfo && typeof rawProfileInfo === "object" && !Array.isArray(rawProfileInfo)
-      ? { ...rawProfileInfo, language: rawProfileInfo.language ?? { name: "English", value: "" } }
+      ? { ...rawProfileInfo, language: rawProfileInfo.language ?? { name: "English", value: SupportedLanguages.en } }
       : rawProfileInfo
   ) as ProfileInfo;
   const storyParams = request.body.storyParams as StoryParams;
