@@ -28,7 +28,10 @@ import {
   resolveAvatarMeta,
   validateUserCanCreate,
 } from "../services/create/story";
-import { buildCreateStoryPrompt } from "../services/create/storyPrompt";
+import {
+  buildCreateStoryPrompt,
+  StoryPromptInputError,
+} from "../services/create/storyPrompt";
 import {
   generateImage,
   handleGenerateStoryImages,
@@ -46,7 +49,9 @@ export const createStory = async (
   const clientStoryPrompt = request.body.storyPrompt as string | undefined;
   const profileInfo = request.body.profileInfo as ProfileInfo;
   const storyParams = request.body.storyParams as StoryParams;
-  const userInfo = request.body.userInfo as User;
+  // The signed-in user (set by authMiddleware), never the body: a body
+  // `userInfo._id` let anyone spend another account's credits.
+  const authedUser = (request as Request & { user?: User }).user;
   // Absent on pre-V2 clients → defaults to "long" for back-compat.
   const format = (request.body.format as StoryFormat) ?? "long";
   // Chosen illustration style id; resolved to the default style if absent.
@@ -65,9 +70,23 @@ export const createStory = async (
    * Once the store builds have rolled over, this fallback can go and the
    * field can be rejected outright.
    */
-  const storyPrompt =
-    clientStoryPrompt ??
-    buildCreateStoryPrompt({ profileInfo, storyParams, format });
+  if (!authedUser?._id) {
+    response.status(401).json({ message: "Not signed in" });
+    return;
+  }
+
+  let storyPrompt: string;
+  try {
+    storyPrompt =
+      clientStoryPrompt ??
+      buildCreateStoryPrompt({ profileInfo, storyParams, format });
+  } catch (error) {
+    if (error instanceof StoryPromptInputError) {
+      response.status(400).json({ message: error.message });
+      return;
+    }
+    throw error;
+  }
 
   console.log("⌛︎  Creating Story...", {
     request: request.path,
@@ -79,7 +98,7 @@ export const createStory = async (
 
   try {
     const user = (await getDocumentFromDb(
-      new ObjectId(userInfo._id),
+      new ObjectId(String(authedUser._id)),
       DBCollectionsEnum.users,
     )) as User;
 

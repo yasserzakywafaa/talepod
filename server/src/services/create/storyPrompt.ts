@@ -41,6 +41,34 @@ import {
  * Keep this byte-for-byte in step with the client copies until they are gone.
  */
 
+/** Thrown for a request the prompt cannot be built from (→ 400). */
+export class StoryPromptInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StoryPromptInputError";
+  }
+}
+
+/**
+ * Checks what the prompt builders destructure, so a missing `profileInfo`,
+ * `profileInfo.name` or `storyParams` is a clear 400 rather than a TypeError.
+ */
+const assertPromptInput = (input: Partial<BuildStoryPromptInput> | undefined) => {
+  const profileInfo = input?.profileInfo as Partial<ProfileInfo> | undefined;
+  if (!profileInfo || typeof profileInfo !== "object") {
+    throw new StoryPromptInputError("profileInfo is required");
+  }
+  if (typeof profileInfo.name !== "string" || !profileInfo.name.trim()) {
+    throw new StoryPromptInputError("profileInfo.name is required");
+  }
+  if (!Number.isFinite(Number(profileInfo.age))) {
+    throw new StoryPromptInputError("profileInfo.age must be a number");
+  }
+  if (!input?.storyParams || typeof input.storyParams !== "object") {
+    throw new StoryPromptInputError("storyParams is required");
+  }
+};
+
 export interface BuildStoryPromptInput {
   profileInfo: ProfileInfo;
   storyParams: StoryParams;
@@ -85,7 +113,9 @@ const getLongStoryPrompt = ({
   profileInfo,
   storyParams,
 }: BuildStoryPromptInput): string => {
-  const { name, age, gender, interests, language } = profileInfo;
+  const { name, age: rawAge, gender, interests } = profileInfo;
+  const age = Number(rawAge);
+  const language = profileInfo.language ?? { name: "English", value: "" };
   const { moral, tone, environment } = storyParams;
 
   const minWords = storyParams.minWords ?? DEFAULT_MIN_WORDS;
@@ -166,7 +196,9 @@ const getCreateComicPrompt = ({
   profileInfo,
   storyParams,
 }: BuildStoryPromptInput): string => {
-  const { name, age, gender, interests, language } = profileInfo;
+  const { name, age: rawAge, gender, interests } = profileInfo;
+  const age = Number(rawAge);
+  const language = profileInfo.language ?? { name: "English", value: "" };
   const { moral, tone, environment } = storyParams;
   const { comicCaptionRule, longStoryVocabRule } = getYoungReaderRules(age);
 
@@ -228,6 +260,7 @@ Ensure all content is fully appropriate for young children.`;
 export const buildCreateStoryPrompt = (
   input: BuildStoryPromptInput,
 ): string => {
+  assertPromptInput(input);
   if (input.format === "comic") {
     return getCreateComicPrompt(input);
   }

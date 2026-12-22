@@ -1,3 +1,4 @@
+import type { NextFunction, Request, Response } from "express";
 import { SubscriptionPlanEnum, User } from "../models/types";
 import {
   CancelSubscriptionRequestBody,
@@ -178,15 +179,134 @@ const paymentsService = createStripePaymentsService({
   },
 });
 
+// ─── Request hardening in front of the shared handlers ──────────────────────
+// server-core 0.19.0 does all of this inside the service; until it is
+// published these wrappers keep the handlers from trusting ids in the request.
+
+type Handler = (request: Request, response: Response, next: NextFunction) => unknown;
+
+const authedUser = (request: Request) =>
+  (request as Request & { user?: User }).user;
+
+const authedUserId = (request: Request): string | undefined => {
+  const id = authedUser(request)?._id;
+  return id ? String(id) : undefined;
+};
+
+const ownsSubscription = (request: Request, subscription: Stripe.Subscription) => {
+  const userId = authedUserId(request);
+  return (
+    !!userId &&
+    (subscription.metadata?.userId === userId ||
+      authedUser(request)?.subscription?.id === subscription.id)
+  );
+};
+
+/** Forged events are impossible only with a secret and a signature. */
+const webhook: Handler = (request, response, next) => {
+  if (!webhookSecret) {
+    console.error("❌  Stripe webhook secret is not configured");
+    response.status(503).json({ received: false });
+    return;
+  }
+  const signature = request.headers["stripe-signature"];
+  if (typeof signature !== "string" || !signature || !Buffer.isBuffer(request.body)) {
+    response.status(400).json({ received: false });
+    return;
+  }
+  return paymentsService.webhook(request, response, next);
+};
+
+const createCheckoutSession: Handler = (request, response, next) => {
+  const userId = authedUserId(request);
+  if (!userId) {
+    response.status(401).json({ error: "Not signed in" });
+    return;
+  }
+  request.body = request.body ?? {};
+  request.body.metadata = { ...(request.body.metadata ?? {}), userId };
+  return paymentsService.createCheckoutSession(request, response, next);
+};
+
+const getCheckoutSessionData: Handler = async (request, response, next) => {
+  const userId = authedUserId(request);
+  const sessionId = request.query.sessionId;
+  if (!userId) {
+    response.status(401).json({ message: "Not signed in" });
+    return;
+  }
+  if (typeof sessionId !== "string" || !sessionId) {
+    response.status(400).json({ message: "❌ 'sessionId' is required!" });
+    return;
+  }
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const owner = session.client_reference_id ?? session.metadata?.userId;
+    if (owner !== userId) {
+      response.status(404).json({ message: "❌ Session not found" });
+      return;
+    }
+  } catch {
+    response.status(404).json({ message: "❌ Session not found" });
+    return;
+  }
+  (request.query as Record<string, unknown>).userId = userId;
+  return paymentsService.getCheckoutSessionData(request, response, next);
+};
+
+const getSubscriptionDetails: Handler = async (request, response, next) => {
+  const subscriptionId = request.query.subscriptionId;
+  if (typeof subscriptionId !== "string" || !subscriptionId) {
+    response.status(400).json({ message: "❌ 'subscriptionId' is required!" });
+    return;
+  }
+  try {
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    if (!ownsSubscription(request, subscription)) {
+      response.status(404).json({ message: "❌ Subscription not found" });
+      return;
+    }
+    response.status(200).json(subscription);
+  } catch {
+    response.status(404).json({ message: "❌ Subscription not found" });
+  }
+  void next;
+};
+
+const cancelSubscription: Handler = async (request, response, next) => {
+  const userId = authedUserId(request);
+  const subscriptionId = request.body?.subscriptionId;
+  if (!userId) {
+    response.status(401).json({ error: "Not signed in" });
+    return;
+  }
+  if (typeof subscriptionId !== "string" || !subscriptionId) {
+    response.status(400).json({ error: "'subscriptionId' is required" });
+    return;
+  }
+  try {
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    if (!ownsSubscription(request, subscription)) {
+      response.status(404).json({ error: "Subscription not found" });
+      return;
+    }
+  } catch {
+    response.status(404).json({ error: "Subscription not found" });
+    return;
+  }
+  request.body = { ...request.body, userId };
+  return paymentsService.cancelSubscription(request, response, next);
+};
+
 const PaymentsController = {
   config: paymentsService.config,
-  webhook: paymentsService.webhook,
+  webhook,
   getPricesList: paymentsService.getPricesList,
   getProductsListWithPrices: paymentsService.getProductsListWithPrices,
-  createCheckoutSession: paymentsService.createCheckoutSession,
-  getCheckoutSessionData: paymentsService.getCheckoutSessionData,
-  getSubscriptionDetails: paymentsService.getSubscriptionDetails,
-  cancelSubscription: paymentsService.cancelSubscription,
+  createCheckoutSession,
+  getCheckoutSessionData,
+  getSubscriptionDetails,
+  cancelSubscription,
   handleWebhookEvents: paymentsService.handleWebhookEvents,
 };
 
