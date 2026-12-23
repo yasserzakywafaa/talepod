@@ -212,6 +212,7 @@
   "notFound": {
     "pageTitle": "Nicht gefunden | TalePod",
     "title": "Seite nicht gefunden",
+    "body": "Diese Seite ist vor dem Schlafengehen davongelaufen. Gehen Sie zurück zur Startseite und finden Sie eine Geschichte.",
     "goToMain": "Zur Startseite"
   },
   "unauthorized": {
