@@ -1,11 +1,9 @@
 import CONFIG from "../config";
 import {
   createOpenRouterClient as createCoreOpenRouterClient,
-  OpenRouterHttpOptions,
   OpenRouterRequestOptions,
 } from "@yasserzakywafaa/server-core";
 import { ChatCompletionMessageParam } from "openai/resources/chat/completions";
-import { OpenAI } from "openai";
 
 // OpenRouter/OpenAI client + request helpers are provided by server-core; TalePod
 // injects its API key, app identity, and default token budget.
@@ -20,22 +18,11 @@ const openRouter = createCoreOpenRouterClient({
   },
 });
 
-export const createOpenRouterClient = (externalApiKey?: string): OpenAI =>
-  openRouter.createClient(externalApiKey);
-
-export const normalizeModelName = (
-  modelName: string,
-  isDirectOpenAI: boolean,
-): string => openRouter.normalizeModelName(modelName, isDirectOpenAI);
+/** For what is not a chat request (speech, embeddings, …). */
+export const createOpenRouterClient = () => openRouter.createClient();
 
 export const handleOpenRouterAIRequest = (
   modelName: string,
   messages: ChatCompletionMessageParam[],
   options: OpenRouterRequestOptions = {},
 ) => openRouter.handleOpenRouterAIRequest(modelName, messages, options);
-
-export const handleOpenRouterHttpRequest = (
-  modelName: string,
-  messages: ChatCompletionMessageParam[],
-  options: OpenRouterHttpOptions = {},
-) => openRouter.handleOpenRouterHttpRequest(modelName, messages, options);
