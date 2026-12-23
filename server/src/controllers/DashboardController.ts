@@ -1,3 +1,4 @@
+import { authorLookup } from "../utils/authorLookup";
 import {
   DBCollectionsEnum,
   database,
@@ -243,14 +244,7 @@ export const getAllStories = async (
 
     // Define custom pipeline stages for lookup and unwind author profile
     const customPipelineStages = [
-      {
-        $lookup: {
-          from: DBCollectionsEnum.users,
-          localField: "author",
-          foreignField: "_id",
-          as: "authorProfile",
-        },
-      },
+      authorLookup(),
       {
         $unwind: {
           path: "$authorProfile",
