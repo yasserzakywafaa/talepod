@@ -2,6 +2,7 @@ import { ComicPage, LongStoryImage, Story } from "../../models/types";
 import { DBCollectionsEnum, getDocumentFromDb } from "../../models/mongoDb";
 
 import CONFIG from "../../config";
+import { ChatCompletionContentPart } from "openai/resources/chat/completions";
 import { ObjectId } from "mongodb";
 import fs from "fs";
 import { optimizeToJpeg } from "../../utils/imageOptimize";
@@ -118,57 +119,30 @@ export const generateImageUrl = async (
   } = {},
 ): Promise<string> => {
   const { aspectRatio = "1:1", model, referenceImageUrls } = options;
-  const openRouterApiKey = CONFIG.OPENROUTER_API_KEY;
-  if (!openRouterApiKey) {
-    throw new Error("OpenRouter API key is required for image generation.");
-  }
 
   // With reference images, send a multimodal message (text + image parts) so a
   // reference-capable model keeps the same character across scenes; otherwise a
   // plain text prompt (txt2img) as before.
-  const content =
+  const content: string | ChatCompletionContentPart[] =
     referenceImageUrls && referenceImageUrls.length
       ? [
-          { type: "text", text: prompt },
+          { type: "text" as const, text: prompt },
           ...referenceImageUrls.map((url) => ({
-            type: "image_url",
+            type: "image_url" as const,
             image_url: { url },
           })),
         ]
       : prompt;
 
-  const response = await (globalThis as { fetch: typeof fetch }).fetch(
-    "https://openrouter.ai/api/v1/chat/completions",
+  const result = (await handleOpenRouterAIRequest(
+    model || CONFIG.OPENROUTER_IMAGES_MODEL,
+    [{ role: "user", content }],
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${openRouterApiKey}`,
-        "HTTP-Referer": CONFIG.APP_URL || "https://www.talepod.com",
-        "X-Title": "Talepod",
-      },
-      body: JSON.stringify({
-        model: model || CONFIG.OPENROUTER_IMAGES_MODEL,
-        messages: [{ role: "user", content }],
-        modalities: ["image"],
-        image_config: {
-          aspect_ratio: aspectRatio,
-        },
-      }),
+      modalities: ["image"],
+      image_config: { aspect_ratio: aspectRatio },
+      max_tokens: null,
     },
-  );
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => "");
-    throw new Error(
-      `OpenRouter image generation failed (${response.status}): ${errorText.slice(
-        0,
-        500,
-      )}`,
-    );
-  }
-
-  const result = (await response.json()) as OpenRouterImageResponse;
+  )) as unknown as OpenRouterImageResponse;
   const imageUrl =
     result.choices?.[0]?.message?.images?.[0]?.image_url?.url;
 
