@@ -1,3 +1,4 @@
+import { authorLookup } from "../utils/authorLookup";
 import {
   AggregationResult,
   DocumentWithId,
@@ -120,14 +121,7 @@ export const getStoryBySlug = async (
           pipeline: [{ $match: { slug: storySlug } }],
         },
       },
-      {
-        $lookup: {
-          from: DBCollectionsEnum.users,
-          localField: "author",
-          foreignField: "_id",
-          as: "authorProfile", // Name of the new array
-        }, // $lookup returns an array
-      },
+      authorLookup(),
 
       {
         // Use $unwind to destructure the array into a single object.
@@ -202,14 +196,7 @@ export const getAllUserStories = async (
     const pipeline = [
       { $match: matchCriteria },
       { $sort: { createdAt: -1 } },
-      {
-        $lookup: {
-          from: DBCollectionsEnum.users,
-          localField: "author",
-          foreignField: "_id",
-          as: "authorProfile", // Name of the new array
-        }, // $lookup returns an array
-      },
+      authorLookup(),
 
       {
         // Use $unwind to destructure the array into a single object.
@@ -390,23 +377,11 @@ export const getCommunityStories = async (
       },
       ...filtersMatchStage,
       { $sort: { createdAt: -1 } },
-      {
-        $lookup: {
-          from: DBCollectionsEnum.users,
-          localField: "author",
-          foreignField: "_id",
-          as: "authorProfile",
-        },
-      },
+      authorLookup({ activeOnly: true }),
       {
         $unwind: {
           path: "$authorProfile",
           preserveNullAndEmptyArrays: false,
-        },
-      },
-      {
-        $match: {
-          "authorProfile.status": UserStatus.active,
         },
       },
       {
