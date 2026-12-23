@@ -212,6 +212,7 @@
   "notFound": {
     "pageTitle": "Introuvable | TalePod",
     "title": "Page introuvable",
+    "body": "Cette page s’est échappée avant l’heure du coucher. Revenez à l’accueil pour trouver une histoire.",
     "goToMain": "Retour à l'accueil"
   },
   "unauthorized": {

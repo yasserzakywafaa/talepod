@@ -212,6 +212,7 @@
   "notFound": {
     "pageTitle": "Not Found | TalePod",
     "title": "Page Not Found",
+    "body": "This page wandered off before bedtime. Let's go back home and find a story.",
     "goToMain": "Go back home"
   },
   "unauthorized": {
