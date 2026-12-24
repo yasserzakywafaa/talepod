@@ -7,6 +7,7 @@
   "overview": {
     "welcomeBack": "Bon retour, {{name}} !",
     "totalUsers": "Total des utilisateurs",
+    "newestUsers": "Derniers inscrits",
     "usersActive": "Utilisateurs actifs sur la plateforme",
     "totalStories": "Total des histoires",
     "storiesCreated": "Histoires créées"
@@ -136,6 +137,7 @@
     "maxCreditConsumed_one": "Vous avez consommé votre crédit maximum de {{count}} histoire",
     "maxCreditConsumed_other": "Vous avez consommé votre crédit maximum de {{count}} histoires",
     "storiesLeft": "Il vous reste <bold>{{left}}</bold> histoires sur <bold>{{max}}</bold>",
+    "storiesLeftLabel": "Histoires restantes",
     "cancelledUntil": "Nous sommes tristes de vous voir partir. Profitez des avantages de l'abonnement jusqu'au <bold>{{date}}</bold>",
     "cancelConfirmTitle": "Êtes-vous sûr de vouloir annuler votre abonnement ?",
     "cancelConfirmSubtitle": "Vous perdrez l'accès à tous les avantages Premium",

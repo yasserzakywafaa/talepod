@@ -12,6 +12,7 @@ import Ga4PageView from "src/components/analytics/Ga4PageView";
 import Ga4ScrollDepth from "src/components/analytics/Ga4ScrollDepth";
 import CookiePolicy from "src/components/shared/CookiePolicy/CookiePolicy";
 import LoaderSpinner from "src/components/shared/Loader/LoaderSpinner";
+import { Notification } from "src/components/shared/Notification/Notification";
 import NotFoundPage from "../Pages/NotFound/NotFound";
 import ProtectedRoute from "./ProtectedRoute";
 import { ThemeProvider } from "@mui/material/styles";
@@ -146,6 +147,7 @@ const AppContent = () => {
       <ColorSchemeSync preference={state.themePreference} />
       <CssBaseline />
       <Analytics {...getGa4Options()} />
+      <Notification />
 
       {isWaitingForUser && <LoaderSpinner />}
 

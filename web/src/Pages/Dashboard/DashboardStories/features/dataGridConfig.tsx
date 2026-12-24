@@ -3,8 +3,13 @@ import { HeadphonesOutlined, HeadsetOffOutlined } from "@mui/icons-material";
 
 import DataGridRowActionsMenu from "./dataGridRowActionsMenu";
 import { GridColDef } from "@mui/x-data-grid";
+import {
+  MorphNameLink,
+  createMorphRow,
+} from "@yasserzakywafaa/client-core/web/motion/grid";
 import ProfileAvatar from "src/components/shared/ProfileAvatar";
 import { Story } from "src/components/StoryCreator/store/state";
+import { routes } from "src/application/routes";
 import { formatLocalizedDate } from "@yasserzakywafaa/client-core";
 
 export interface DashboardStoriesGridFields {
@@ -24,6 +29,11 @@ export interface DashboardStoriesGridResult {
   rows: DashboardStoriesGridFields[];
   columns: GridColDef<DashboardStoriesGridFields>[];
 }
+
+/** The grid's row: it grows into the story's page. */
+export const StoryRow = createMorphRow<DashboardStoriesGridFields>((_, row) =>
+  routes.story(row.story.slug),
+);
 
 export const getDashboardStoriesDataGridConfig = (
   stories: Story[],
@@ -61,7 +71,16 @@ export const getDashboardStoriesDataGridConfig = (
       sortable: true,
       minWidth: 300,
       flex: 2,
+      display: "flex",
       description: t("stories.columnStoryTitleDescription"),
+      renderCell: (params) => (
+        <MorphNameLink
+          to={routes.story(params.row.story.slug)}
+          name={params.row.title}
+          tabIndex={params.tabIndex}
+          sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
+        />
+      ),
     },
     {
       field: "name",

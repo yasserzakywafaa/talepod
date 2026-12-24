@@ -1,5 +1,7 @@
 import axios, { AxiosResponse } from "axios";
 
+import { useRef } from "react";
+
 import END_POINTS from "src/application/shared/endpoints";
 import { Story } from "src/components/StoryCreator/store/state";
 import { ViewStoryStore } from "./store";
@@ -27,7 +29,12 @@ export const useViewStoryManager = (
     manager: { handleCreateStorySeoRequest },
   } = useOpenaiContext();
 
+  /** The story on screen. The store outlives the page, so answers for another story are dropped. */
+  const currentSlug = useRef("");
+
   const setUp = async (slug: string) => {
+    currentSlug.current = slug;
+    store.updateStoryAuthor(undefined);
     store.setIsFetching(true);
     try {
       const story = await fetchStoryBySlug(slug);
@@ -37,7 +44,7 @@ export const useViewStoryManager = (
     } catch (error) {
       getAxiosError(error);
     } finally {
-      store.setIsFetching(false);
+      if (currentSlug.current === slug) store.setIsFetching(false);
     }
   };
 
@@ -49,13 +56,13 @@ export const useViewStoryManager = (
       const response: AxiosResponse<Story, Story> = await axios.get(
         END_POINTS.STORIES.GET_STORY_BY_SLUG(slug)
       );
-      store.updateStory(response.data);
+      if (currentSlug.current === slug) store.updateStory(response.data);
 
       return response.data;
     } catch (error) {
       // During polling we keep the already-rendered story so a transient
       // network blip doesn't flash the "not found" state.
-      if (!options?.keepOnError) {
+      if (!options?.keepOnError && currentSlug.current === slug) {
         store.updateStory(undefined);
       }
       console.error("❌ Failed to get Story by Slug :>>>", {
@@ -64,7 +71,7 @@ export const useViewStoryManager = (
 
       return;
     } finally {
-      store.setIsFetching(false);
+      if (currentSlug.current === slug) store.setIsFetching(false);
     }
   };
 

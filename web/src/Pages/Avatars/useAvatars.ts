@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import END_POINTS from "src/application/shared/endpoints";
 import axios from "axios";
+import { closeRowGap } from "@yasserzakywafaa/client-core/web/motion";
 import { useTranslation } from "react-i18next";
 
 /** Traits that change how the avatar is *drawn* (mirrors the server). Editing
@@ -37,6 +38,10 @@ const didAppearanceChange = (
       normTrait((after as unknown as Record<string, unknown>)[field]) !==
       normTrait((before as unknown as Record<string, unknown>)[field]),
   );
+
+/** The id of an avatar's card on the page. */
+export const getAvatarCardId = (avatarId: string): string =>
+  `avatar-${avatarId}`;
 
 const uniq = (ids: string[]): string[] => Array.from(new Set(ids));
 
@@ -121,7 +126,12 @@ export const useAvatars = (enabled = true) => {
 
   const deleteAvatar = useCallback(async (avatarId: string): Promise<void> => {
     await axios.delete(END_POINTS.AVATARS.DELETE(avatarId));
-    setAvatars((prev) => prev.filter((a) => a._id !== avatarId));
+    const remove = () =>
+      setAvatars((prev) => prev.filter((a) => a._id !== avatarId));
+    const card = document.getElementById(getAvatarCardId(avatarId));
+    // The cards after it move into its place.
+    if (card) closeRowGap(card, remove, "*");
+    else remove();
   }, []);
 
   /**

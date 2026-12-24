@@ -4,7 +4,8 @@ import {
   DownloadOutlined,
   MailOutlined,
 } from "@mui/icons-material";
-import { Box, Button, CircularProgress, Grid, Typography } from "@mui/material";
+import { ActionButton } from "@yasserzakywafaa/client-core/web/motion";
+import { Box, CircularProgress, Grid, Typography } from "@mui/material";
 import { FC, useState } from "react";
 import {
   Notify,
@@ -44,12 +45,14 @@ const StoryExportActions: FC<StoryExportActionsProps> = ({
       );
       window.open(data.url, "_blank", "noopener");
       Notify({ type: ToastTypes.Success, content: t("reader.export.toastReady") });
+      return true;
     } catch (error) {
       Notify({
         type: ToastTypes.Error,
         content: t("reader.export.toastPdfError"),
       });
       console.error("❌ Failed to export story PDF", error);
+      return false;
     } finally {
       setDownloading(false);
     }
@@ -63,12 +66,14 @@ const StoryExportActions: FC<StoryExportActionsProps> = ({
         type: ToastTypes.Success,
         content: t("reader.export.toastEmailSent"),
       });
+      return true;
     } catch (error) {
       Notify({
         type: ToastTypes.Error,
         content: t("reader.export.toastEmailError"),
       });
       console.error("❌ Failed to email story PDF", error);
+      return false;
     } finally {
       setEmailing(false);
     }
@@ -131,38 +136,26 @@ const StoryExportActions: FC<StoryExportActionsProps> = ({
               gap: 1.25,
             }}
           >
-            <Button
+            <ActionButton
               variant="contained"
-              disabled={downloading || stillGenerating}
+              disabled={stillGenerating}
               onClick={handleDownload}
-              startIcon={
-                downloading ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <DownloadOutlined />
-                )
-              }
+              startIcon={<DownloadOutlined />}
               sx={{ width: { xs: "100%", sm: "auto" } }}
             >
               {downloading ? t("reader.export.preparing") : t("reader.export.download")}
-            </Button>
+            </ActionButton>
 
             {canEmail && (
-              <Button
+              <ActionButton
                 variant="outlined"
-                disabled={emailing || stillGenerating}
+                disabled={stillGenerating}
                 onClick={handleEmail}
-                startIcon={
-                  emailing ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <MailOutlined />
-                  )
-                }
+                startIcon={<MailOutlined />}
                 sx={{ width: { xs: "100%", sm: "auto" } }}
               >
                 {emailing ? t("reader.export.sending") : t("reader.export.email")}
-              </Button>
+              </ActionButton>
             )}
           </Box>
 

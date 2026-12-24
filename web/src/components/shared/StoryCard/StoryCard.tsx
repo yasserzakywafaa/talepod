@@ -20,6 +20,8 @@ import mascotBunny from "src/assets/images/sleeping_bunny_with_a_moon.webp";
 import { routes } from "src/application/routes";
 import useDeviceSize from "src/shared/hooks/useDeviceSize";
 import { useNavigate } from "react-router-dom";
+import { getStoryPreview } from "src/Pages/ViewStory/storyPreview";
+import { startMorph, useMorph } from "@yasserzakywafaa/client-core/web/motion";
 import { usePricingModalContext } from "src/components/Modals/PricingModal/store/Provider";
 import { trackEvent } from "src/shared/utils/ga4";
 import { useTranslation } from "react-i18next";
@@ -49,6 +51,11 @@ const StoryCard = (props: StoryCardProps) => {
   const hasDirectionRtl = props.story.profileInfo.language.value === "ar";
   const isComic = props.story.format === "comic";
   const cover = getCover(props.story);
+  const path =
+    props.page === "my-stories" && props.story.author
+      ? routes.myStory(props.story.author, props.story.slug)
+      : routes.story(props.story.slug);
+  const morph = useMorph(path);
 
   const {
     store: { handleTogglePricingModal },
@@ -64,19 +71,15 @@ const StoryCard = (props: StoryCardProps) => {
       source_page: sourcePage,
     });
 
-    if (props.page && props.page === "my-stories" && props.story.author) {
-      navigate(routes.myStory(props.story.author, props.story.slug), {
-        replace: false,
-      });
-    } else {
-      navigate(routes.story(props.story.slug), { replace: false });
-    }
+    startMorph(path, () => {
+      navigate(path, { state: getStoryPreview(props.story) });
+    });
   };
 
   return (
     <Box
       className="story-card"
-      style={props.style}
+      style={{ ...props.style, ...morph("card") }}
       sx={{
         backgroundColor: "background.paper",
         border: "1px solid",
@@ -136,6 +139,7 @@ const StoryCard = (props: StoryCardProps) => {
         <Typography
           className={`story-card-title ${hasDirectionRtl ? "direction-rtl" : ""}`}
           sx={{ color: "text.primary" }}
+          style={morph("title")}
         >
           {props.story.title}
         </Typography>

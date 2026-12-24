@@ -8,6 +8,7 @@ import axios, { AxiosResponse } from "axios";
 import { DashboardUserStore } from "./store";
 import END_POINTS from "src/application/shared/endpoints";
 import i18n from "src/i18n/init";
+import { useRef } from "react";
 
 export interface DashboardUserManager {
   setUp: (userId: string) => Promise<void>;
@@ -19,6 +20,9 @@ export interface DashboardUserManager {
 export const useDashboardUserManager = (
   store: DashboardUserStore
 ): DashboardUserManager => {
+  /** The user on screen. The store outlives the page, so answers for another user are dropped. */
+  const currentId = useRef("");
+
   const handleGetUser = async (userId: string): Promise<void> => {
     store.setIsFetching(true);
 
@@ -27,6 +31,7 @@ export const useDashboardUserManager = (
         END_POINTS.DASHBOARD.USERS.GET_USER_BY_ID(userId)
       );
 
+      if (currentId.current !== userId) return;
       store.setUser(response.data);
     } catch (error) {
       console.error("❌ Failed to get user:", error);
@@ -47,6 +52,7 @@ export const useDashboardUserManager = (
         END_POINTS.DASHBOARD.USERS.GET_USER_STORIES_COUNT(userId)
       );
 
+      if (currentId.current !== userId) return;
       store.setStoriesCount(response.data.count);
     } catch (error) {
       console.error("❌ Failed to get user stories count:", error);
@@ -70,7 +76,7 @@ export const useDashboardUserManager = (
           role,
         });
 
-      store.setUser(response.data.user);
+      if (currentId.current === userId) store.setUser(response.data.user);
 
       Notify({
         content: i18n.t("dashboard:toasts.userRoleUpdated"),
@@ -88,6 +94,11 @@ export const useDashboardUserManager = (
   };
 
   const setUp = async (userId: string): Promise<void> => {
+    currentId.current = userId;
+    if (store.state.user?._id !== userId) {
+      store.setUser(null);
+      store.setStoriesCount(null);
+    }
     store.setIsFetching(true);
 
     try {

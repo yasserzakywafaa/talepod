@@ -1,5 +1,6 @@
 import "./PaymentStatus.scss";
 
+import { CheckDraw } from "@yasserzakywafaa/client-core/web/motion";
 import { AutoFixHighOutlined, PersonOutlined } from "@mui/icons-material";
 import {
   Box,
@@ -151,14 +152,16 @@ const PaymentStatusPage = () => {
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
+                  gap: 1.5,
                   marginY: 1,
                 }}
               >
+                <CheckDraw size={36} />
                 <Typography
                   variant="h4"
                   component="h2"
                   sx={{
-                    color: "#2e7d32",
+                    color: "success.main",
                   }}
                 >
                   {t("paymentStatus.successTitle")}

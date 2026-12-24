@@ -14,14 +14,15 @@ import { GridRenderCellParams } from "@mui/x-data-grid";
 import { primaryColor } from "src/application/shared/themes";
 import { routes } from "src/application/routes";
 import { useDashboardStoriesContext } from "../store/Provider";
-import { useNavigate } from "react-router-dom";
+import { getStoryPreview } from "src/Pages/ViewStory/storyPreview";
+import { useMorphNavigate } from "@yasserzakywafaa/client-core/web/motion/grid";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const DataGridRowActionsMenu = (params: GridRenderCellParams) => {
   const { t } = useTranslation("dashboard");
   const { t: tCommon } = useTranslation("common");
-  const navigate = useNavigate();
+  const navigate = useMorphNavigate();
   const {
     manager: { handleDeleteStory },
   } = useDashboardStoriesContext();
@@ -43,7 +44,10 @@ const DataGridRowActionsMenu = (params: GridRenderCellParams) => {
 
   const handleOnClickView =
     (params: GridRenderCellParams<DashboardStoriesGridFields>) => () => {
-      navigate(routes.story(params.row.story.slug));
+      navigate(
+        routes.story(params.row.story.slug),
+        getStoryPreview(params.row.story),
+      );
       handleMenuClose();
     };
 

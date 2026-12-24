@@ -27,7 +27,6 @@ import { useEffect, useState } from "react";
 import CircularGradientBackground from "src/components/shared/CircularGradientBackground";
 import DashboardBreadcrumbs from "./features/DashboardBreadcrumbs/DashboardBreadcrumbs";
 import { InstallAppModal } from "src/components/Modals/InstallAppModal/InstallAppModal";
-import { Notification } from "src/components/shared/Notification/Notification";
 import SettingsMenuButton from "src/components/shared/SettingsMenuButton";
 import UserAccountMenuButton from "src/components/shared/UserAccountButton";
 import { hasAdminRights } from "src/shared/utils/getUserRoles";
@@ -292,7 +291,6 @@ const DashboardLayout = () => {
             height: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
           }}
         >
-          <Notification />
           <InsideMainLandmark>
             <Outlet />
           </InsideMainLandmark>

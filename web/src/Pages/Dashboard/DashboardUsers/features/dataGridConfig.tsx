@@ -3,9 +3,12 @@ import { User, UserRole, UserStatus } from "src/shared/types/user";
 
 import DataGridRowActionsMenu from "./dataGridRowActionsMenu";
 import { GridColDef } from "@mui/x-data-grid";
+import { MorphNameLink } from "@yasserzakywafaa/client-core/web/motion/grid";
 import ProfileAvatar from "src/components/shared/ProfileAvatar";
 import { formatLocalizedDate } from "@yasserzakywafaa/client-core";
+import { routes } from "src/application/routes";
 import { getUserContact } from "src/shared/utils/getUserContact";
+import { getUserFullName } from "src/shared/utils/getUserDisplayName";
 
 export interface DashboardUsersGridFields {
   id: string;
@@ -137,11 +140,11 @@ export const getDashboardUsersDataGridConfig = (
                 justifyContent: "center",
                 height: "100%"
               }}>
-              <Typography variant="body2" sx={{
-                fontWeight: "medium"
-              }}>
-                {user.name.givenName} {user.name.familyName}
-              </Typography>
+              <MorphNameLink
+                to={routes.dashboard.viewUser(params.row.id)}
+                name={getUserFullName(user, params.row.contact)}
+                tabIndex={params.tabIndex}
+              />
               <Typography variant="caption" sx={{
                 color: "text.secondary"
               }}>
