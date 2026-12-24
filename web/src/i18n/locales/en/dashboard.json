@@ -7,6 +7,7 @@
   "overview": {
     "welcomeBack": "Welcome back, {{name}}!",
     "totalUsers": "Total Users",
+    "newestUsers": "Newest users",
     "usersActive": "Active users on the platform",
     "totalStories": "Total Stories",
     "storiesCreated": "Stories created"
@@ -136,6 +137,7 @@
     "maxCreditConsumed_one": "You have consumed your maximum credit of {{count}} story",
     "maxCreditConsumed_other": "You have consumed your maximum credit of {{count}} stories",
     "storiesLeft": "You have <bold>{{left}}</bold> stories left out of <bold>{{max}}</bold>",
+    "storiesLeftLabel": "Stories left",
     "cancelledUntil": "It is sad to see you go. Enjoy the subscription benefits until <bold>{{date}}</bold>",
     "cancelConfirmTitle": "Are you sure you want to cancel your subscription?",
     "cancelConfirmSubtitle": "You will lose access to all the Premium benefits",

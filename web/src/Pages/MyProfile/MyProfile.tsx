@@ -255,6 +255,7 @@ const MyProfilePage = () => {
                         {t("profile.appearance")}
                       </Typography>
                       <ThemeSwitcher
+                        wipe
                         showLabel={false}
                         t={tCommon}
                         value={themePreference}

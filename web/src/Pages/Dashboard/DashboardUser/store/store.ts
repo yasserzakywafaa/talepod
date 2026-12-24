@@ -7,7 +7,7 @@ export interface DashboardUserStore {
   state: DashboardUserState;
   setIsFetching: (isFetching: boolean) => void;
   setUser: (user: User | null) => void;
-  setStoriesCount: (count: number) => void;
+  setStoriesCount: (count: number | null) => void;
 }
 
 const useDashboardUserStore = (): DashboardUserStore => {
@@ -28,7 +28,7 @@ const useDashboardUserStore = (): DashboardUserStore => {
     }));
   };
 
-  const setStoriesCount = (count: number) => {
+  const setStoriesCount = (count: number | null) => {
     setState((prev) => ({
       ...prev,
       storiesCount: count,

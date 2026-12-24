@@ -11,6 +11,10 @@
       object-fit: cover;
       opacity: 0.5;
       z-index: -1;
+
+      @media (prefers-reduced-motion: reduce) {
+        display: none;
+      }
     }
     .payment-success-character-image {
       max-width: 300px;

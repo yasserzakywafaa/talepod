@@ -1,7 +1,11 @@
+import { User } from "src/shared/types/user";
+
 export interface DashboardOverviewState {
   isFetching: boolean;
   usersCount: number | null;
   storiesCount: number | null;
+  /** Newest first. */
+  newestUsers: User[];
 }
 
 export const getDashboardOverviewInitialState = (): DashboardOverviewState => {
@@ -9,5 +13,6 @@ export const getDashboardOverviewInitialState = (): DashboardOverviewState => {
     isFetching: false,
     usersCount: null,
     storiesCount: null,
+    newestUsers: [],
   };
 };

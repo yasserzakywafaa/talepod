@@ -1,4 +1,5 @@
 import { Alert, Box, Button, Card, Grid, Typography } from "@mui/material";
+import { ScoreGauge } from "@yasserzakywafaa/client-core/web/motion";
 import { AutoAwesomeOutlined, HeartBrokenOutlined } from "@mui/icons-material";
 
 import { SubscriptionPlanEnum } from "src/shared/types/user";
@@ -147,8 +148,20 @@ const SubscriptionSection = () => {
                 <Alert
                   severity="info"
                   variant="outlined"
-                  sx={{ width: "fit-content" }}
-                  icon={<AutoAwesomeOutlined />}
+                  sx={{
+                    width: "fit-content",
+                    alignItems: "center",
+                    "& .MuiAlert-icon": { mr: 0, marginInlineEnd: 1.5 },
+                  }}
+                  icon={
+                    <ScoreGauge
+                      value={storiesCounterLeft}
+                      max={user.subscription.maxStoriesAllowed}
+                      label={t("subscription.storiesLeftLabel")}
+                      size={64}
+                      thickness={6}
+                    />
+                  }
                 >
                   <Trans
                     t={t}

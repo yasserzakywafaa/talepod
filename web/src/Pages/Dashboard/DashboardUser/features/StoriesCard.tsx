@@ -4,12 +4,14 @@ import {
 } from "@mui/icons-material";
 import { Box, Button, Card, CardContent, Typography } from "@mui/material";
 
+import { AnimatedNumber } from "@yasserzakywafaa/client-core/web/motion";
 import { routes } from "src/application/routes";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 interface StoriesCardProps {
-  storiesCount: number;
+  /** Null until loaded. */
+  storiesCount: number | null;
   userId: string;
 }
 
@@ -57,7 +59,11 @@ const StoriesCard = ({ storiesCount, userId }: StoriesCardProps) => {
           <Typography variant="h3" color="primary" sx={{
             fontWeight: "bold"
           }}>
-            {storiesCount}
+            {storiesCount !== null ? (
+              <AnimatedNumber value={storiesCount} animateOnMount />
+            ) : (
+              "--"
+            )}
           </Typography>
         </Box>
         <Typography
@@ -67,14 +73,14 @@ const StoriesCard = ({ storiesCount, userId }: StoriesCardProps) => {
             mb: 2,
             textAlign: "center"
           }}>
-          {t("admin.user.storiesCreated", { count: storiesCount })}
+          {t("admin.user.storiesCreated", { count: storiesCount ?? 0 })}
         </Typography>
         <Button
           variant="contained"
           fullWidth
           endIcon={<ArrowForwardIcon />}
           onClick={handleViewStories}
-          disabled={storiesCount === 0}
+          disabled={!storiesCount}
         >
           {t("admin.user.viewStories")}
         </Button>

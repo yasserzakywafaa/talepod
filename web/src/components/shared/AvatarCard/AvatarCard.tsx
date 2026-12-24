@@ -32,6 +32,8 @@ export interface AvatarCardProps {
   onCreate?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  /** On the card itself, so the list can find it. */
+  id?: string;
 }
 
 const portraitHeight = (size: AvatarCardProps["size"]) => {
@@ -49,12 +51,14 @@ const AvatarCard = ({
   onCreate,
   onEdit,
   onDelete,
+  id,
 }: AvatarCardProps) => {
   const isMini = size === "mini";
   const isCompact = size === "compact" || isMini;
 
   return (
     <Box
+      id={id}
       sx={{
         backgroundColor: "background.paper",
         borderRadius: isMini ? "var(--r-md)" : "var(--r-lg)",

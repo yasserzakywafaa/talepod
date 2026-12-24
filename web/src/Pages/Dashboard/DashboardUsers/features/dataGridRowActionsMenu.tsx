@@ -14,14 +14,15 @@ import { primaryColor } from "src/application/shared/themes";
 import { useDashboardUsersContext } from "../store/Provider";
 import { useState } from "react";
 import DeleteUserDialog from "./deleteUserDialog";
-import { useNavigate } from "react-router-dom";
+import { useMorphNavigate } from "@yasserzakywafaa/client-core/web/motion/grid";
+import { getUserFullName } from "src/shared/utils/getUserDisplayName";
 import { routes } from "src/application/routes";
 import { useTranslation } from "react-i18next";
 
 const DataGridRowActionsMenu = (params: GridRenderCellParams) => {
   const { t } = useTranslation("dashboard");
   const { t: tCommon } = useTranslation("common");
-  const navigate = useNavigate();
+  const navigate = useMorphNavigate();
   const {
     manager: { handleBlockUser, handleDeleteUser },
   } = useDashboardUsersContext();
@@ -43,7 +44,9 @@ const DataGridRowActionsMenu = (params: GridRenderCellParams) => {
 
   const handleOnClickViewEdit =
     (params: GridRenderCellParams<DashboardUsersGridFields>) => () => {
-      navigate(routes.dashboard.viewUser(params.row.id));
+      navigate(routes.dashboard.viewUser(params.row.id), {
+        name: getUserFullName(params.row.user, params.row.contact),
+      });
       handleMenuClose();
     };
 

@@ -5,7 +5,7 @@ import {
   primaryColorOpaqueThirty,
 } from "src/application/shared/themes";
 
-import { getDashboardStoriesDataGridConfig } from "./features/dataGridConfig";
+import { StoryRow, getDashboardStoriesDataGridConfig } from "./features/dataGridConfig";
 import { useDashboardStoriesContext } from "./store/Provider";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,6 +50,7 @@ const DashboardStories = () => {
       </Typography>
       <Box sx={{ overflowX: "auto", position: "relative", width: "100%" }}>
         <DataGrid
+          slots={{ row: StoryRow }}
           rows={config.rows}
           columns={config.columns}
           paginationMode="server"
