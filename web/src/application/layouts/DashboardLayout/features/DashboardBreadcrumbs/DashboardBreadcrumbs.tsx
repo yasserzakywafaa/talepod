@@ -1,12 +1,14 @@
 import { Breadcrumbs, Link, Typography } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import type { MorphLinkState } from "@yasserzakywafaa/client-core/web/motion/grid";
 import { primaryColor } from "src/application/shared/themes";
 import { useDashboardUserContext } from "src/Pages/Dashboard/DashboardUser/store/Provider";
 
 const DashboardBreadcrumbs = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const linkState = location.state as MorphLinkState | null;
 
   // Try to get user context (will be undefined if not in user page)
   let userContext;
@@ -49,6 +51,11 @@ const DashboardBreadcrumbs = () => {
       // Replace user ID with user name
       const user = userContext.store.state.user;
       return `${user.name.givenName} ${user.name.familyName}`;
+    }
+
+    // Until it is loaded: the name the list passed along
+    if (isObjectId(segment) && index === segments.length - 1 && linkState?.name) {
+      return linkState.name;
     }
 
     // Format label: capitalize first letter and replace hyphens with spaces

@@ -3,6 +3,7 @@ import {
   getDashboardOverviewInitialState,
 } from "./state";
 
+import { User } from "src/shared/types/user";
 import { useState } from "react";
 
 export interface DashboardOverviewStore {
@@ -10,6 +11,7 @@ export interface DashboardOverviewStore {
   setIsFetching: (isFetching: boolean) => void;
   setUsersCount: (usersCount: number) => void;
   setStoriesCount: (storiesCount: number) => void;
+  setNewestUsers: (newestUsers: User[]) => void;
 }
 
 const useDashboardOverviewStore = (): DashboardOverviewStore => {
@@ -37,11 +39,19 @@ const useDashboardOverviewStore = (): DashboardOverviewStore => {
     }));
   };
 
+  const setNewestUsers = (newestUsers: User[]) => {
+    setState((prev) => ({
+      ...prev,
+      newestUsers,
+    }));
+  };
+
   return {
     state,
     setIsFetching,
     setUsersCount,
     setStoriesCount,
+    setNewestUsers,
   };
 };
 

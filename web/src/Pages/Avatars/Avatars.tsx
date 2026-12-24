@@ -19,7 +19,7 @@ import AvatarFormDialog from "./AvatarFormDialog";
 import Page from "src/components/shared/Page/Page";
 import { honey400 } from "src/application/shared/themes";
 import { routes } from "src/application/routes";
-import { useAvatars } from "./useAvatars";
+import { getAvatarCardId, useAvatars } from "./useAvatars";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -130,6 +130,7 @@ const AvatarsPage = () => {
               {cards.map((avatar) => (
                 <AvatarCard
                   key={avatar._id}
+                  id={getAvatarCardId(avatar._id)}
                   avatar={avatar}
                   pending={isPortraitPending(avatar._id)}
                   disabled={isBusy(avatar._id)}

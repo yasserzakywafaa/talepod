@@ -7,6 +7,7 @@
   "overview": {
     "welcomeBack": "مرحبًا بعودتك، {{name}}!",
     "totalUsers": "إجمالي المستخدمين",
+    "newestUsers": "أحدث المستخدمين",
     "usersActive": "المستخدمون النشطون على المنصة",
     "totalStories": "إجمالي القصص",
     "storiesCreated": "القصص المنشأة"
@@ -156,6 +157,7 @@
     "maxCreditConsumed_many": "لقد استهلكت الحد الأقصى من الرصيد البالغ {{count}} قصة",
     "maxCreditConsumed_other": "لقد استهلكت الحد الأقصى من الرصيد البالغ {{count}} قصة",
     "storiesLeft": "لديك <bold>{{left}}</bold> قصص متبقية من <bold>{{max}}</bold>",
+    "storiesLeftLabel": "القصص المتبقية",
     "cancelledUntil": "نأسف لرحيلك. استمتع بمزايا الاشتراك حتى <bold>{{date}}</bold>",
     "cancelConfirmTitle": "هل أنت متأكد من أنك تريد إلغاء اشتراكك؟",
     "cancelConfirmSubtitle": "ستفقد الوصول إلى جميع مزايا Premium",

@@ -5,11 +5,15 @@ import {
   primaryColorOpaqueThirty,
 } from "src/application/shared/themes";
 
+import { createMorphRow } from "@yasserzakywafaa/client-core/web/motion/grid";
 import { getDashboardUsersDataGridConfig } from "./features/dataGridConfig";
+import { routes } from "src/application/routes";
 import { useEffect } from "react";
 import { useDashboardUsersContext } from "./store/Provider";
 import { useTranslation } from "react-i18next";
 import { localeFromLanguage } from "@yasserzakywafaa/client-core";
+
+const MorphRow = createMorphRow(routes.dashboard.viewUser);
 
 const DashboardUsers = () => {
   const { t, i18n } = useTranslation("dashboard");
@@ -50,6 +54,7 @@ const DashboardUsers = () => {
       </Typography>
       <Box sx={{ overflowX: "auto", position: "relative", width: "100%" }}>
         <DataGrid
+          slots={{ row: MorphRow }}
           rows={config.rows}
           columns={config.columns}
           paginationMode="server"

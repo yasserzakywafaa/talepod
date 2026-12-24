@@ -9,10 +9,12 @@ import {
 import { ApiResponseWithPaging } from "src/shared/types/types";
 import END_POINTS from "src/application/shared/endpoints";
 import { Story } from "src/components/StoryCreator/store/state";
-import { getDashboardStoriesDataGridConfig } from "../../DashboardStories/features/dataGridConfig";
+import { StoryRow, getDashboardStoriesDataGridConfig } from "../../DashboardStories/features/dataGridConfig";
 import { useDashboardUserContext } from "../store/Provider";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { getUserContact } from "src/shared/utils/getUserContact";
+import { getUserFullName } from "src/shared/utils/getUserDisplayName";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { localeFromLanguage } from "@yasserzakywafaa/client-core";
@@ -86,7 +88,7 @@ const UserStoriesPage = () => {
     <Box>
       <Typography variant="h4" component="h1" color="primary" gutterBottom>
         {t("stories.userStoriesTitle", {
-          name: `${user?.name.givenName} ${user?.name.familyName}`,
+          name: user ? getUserFullName(user, getUserContact(user)) : "…",
         })}
       </Typography>
       <Typography
@@ -101,6 +103,7 @@ const UserStoriesPage = () => {
       </Typography>
       <Box sx={{ overflowX: "auto", position: "relative", width: "100%" }}>
         <DataGrid
+          slots={{ row: StoryRow }}
           rows={config.rows}
           columns={config.columns}
           paginationMode="server"

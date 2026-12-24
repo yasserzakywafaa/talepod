@@ -6,7 +6,6 @@ import {
   CardContent,
   CircularProgress,
   Container,
-  Typography,
 } from "@mui/material";
 import {
   Notify,
@@ -18,6 +17,7 @@ import Box from "@mui/material/Box";
 import ComicReader from "./features/ComicReader";
 import { LoaderComponentNameEnum } from "src/components/shared/Loader/LoaderSpinner";
 import LongStoryBody from "./features/LongStoryBody";
+import StoryHeader from "./features/StoryHeader";
 import Page from "src/components/shared/Page/Page";
 import RandomImage from "src/components/shared/RandomImage/RandomImage";
 import Share from "../../components/shared/Share/Share";
@@ -38,8 +38,14 @@ import {
 import { routes } from "src/application/routes";
 import { useLocalizedPath } from "@yasserzakywafaa/client-core/web/i18n";
 import { useApplicationContext } from "src/application/store/Provider";
-import { useEffect, useMemo, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import { useMorph } from "@yasserzakywafaa/client-core/web/motion";
+import {
+  getStoryPreview,
+  isRtlStory,
+  type StoryPreview,
+} from "./storyPreview";
 import { useViewStoryContext } from "./store/Provider";
 import { trackEvent } from "src/shared/utils/ga4";
 import { useTranslation } from "react-i18next";
@@ -48,10 +54,19 @@ const ViewStoryPage: React.FC = () => {
   const { t } = useTranslation("story");
   const { t: tCommon } = useTranslation("common");
   const localizedPath = useLocalizedPath();
-  const { slug } = useParams<{ userId: string; slug: string }>();
+  const { userId, slug = "" } = useParams<{ userId: string; slug: string }>();
+  const morph = useMorph(
+    userId ? routes.myStory(userId, slug) : routes.story(slug),
+  );
+  /** From the card that opened the page; a direct visit has none. */
+  const preview = useLocation().state as StoryPreview | null;
+  /** The slug whose answer has arrived, found or not. */
+  const [answeredSlug, setAnsweredSlug] = useState<string>();
+  /** The story that was created just now. */
+  const [newStorySlug, setNewStorySlug] = useState<string>();
   const {
     store: {
-      state: { isFetching, isCreatingAudio, story, storyAuthor },
+      state: { isCreatingAudio, story: storedStory, storyAuthor },
       updateStoryAuthor,
     },
     manager: { setUp },
@@ -64,7 +79,11 @@ const ViewStoryPage: React.FC = () => {
     manager: { handleFetchUserById },
   } = useApplicationContext();
 
-  const hasDirectionRtl = story && story.profileInfo.language.value === "ar";
+  // The store may still hold the previous story.
+  const hasAnswer = answeredSlug === slug;
+  const story = hasAnswer ? storedStory : undefined;
+
+  const hasDirectionRtl = !!story && isRtlStory(story);
   const isComic = !!story && story.format === "comic" && !!story.pages?.length;
   const trackedStorySlugRef = useRef<string | null>(null);
 
@@ -90,7 +109,7 @@ const ViewStoryPage: React.FC = () => {
 
   useSchemaOrg(breadcrumbSchema, "view-story-breadcrumb-schema");
 
-  const handleFetchStoryAuthorInfo = async () => {
+  const handleFetchStoryAuthorInfo = async (story: Story) => {
     try {
       const fetchedStoryAuthorInfo = await handleFetchUserById(story.author);
       updateStoryAuthor(fetchedStoryAuthorInfo ?? undefined);
@@ -118,13 +137,13 @@ const ViewStoryPage: React.FC = () => {
   useEffect(() => {
     if (slug) {
       trackedStorySlugRef.current = null;
-      setUp(slug);
+      setUp(slug).then(() => setAnsweredSlug(slug));
     }
   }, [slug]);
 
   useEffect(() => {
     // If Current User is the author of this story, get User Info
-    if (!story.storyParams.createdByAdmin && auth.user) {
+    if (story && auth.user && story.author === auth.user._id) {
       updateStoryAuthor(auth.user);
     }
   }, [auth]);
@@ -158,6 +177,7 @@ const ViewStoryPage: React.FC = () => {
           APP_CONSTANTS.LOCAL_STORAGE.STORY_GENERATED,
         ) === "true";
       if (isStoryGenerated) {
+        setNewStorySlug(story.slug);
         Notify({
           type: ToastTypes.Success,
           content: t("reader.toastCreated"),
@@ -169,15 +189,15 @@ const ViewStoryPage: React.FC = () => {
 
       // Get story author Info
       if (!!story.author && !story.storyParams.createdByAdmin) {
-        handleFetchStoryAuthorInfo();
+        handleFetchStoryAuthorInfo(story);
       }
     }
   }, [story]);
 
   return (
     <Page
-      isLoading={isFetching || isCreatingAudio}
-      // isLoading={!isCreatingAudio}
+      // With a preview, the page itself shows that the story is loading.
+      isLoading={(!hasAnswer && !preview?.name) || isCreatingAudio}
       className="view-story-page"
       title={
         story && story.title
@@ -197,7 +217,20 @@ const ViewStoryPage: React.FC = () => {
           pb: 4,
         }}
       >
-        {!isFetching && !story && <StoryNotFound />}
+        {hasAnswer && !story && <StoryNotFound />}
+
+        {!hasAnswer && preview?.name && (
+          <Card className="view-story-card" style={morph("card")}>
+            <CardContent className="view-story-card-content">
+              <StoryHeader {...preview} titleStyle={morph("title")} />
+              <Box
+                sx={{ display: "flex", justifyContent: "center", my: 6 }}
+              >
+                <CircularProgress />
+              </Box>
+            </CardContent>
+          </Card>
+        )}
 
         {story && (
           <>
@@ -220,6 +253,7 @@ const ViewStoryPage: React.FC = () => {
 
             <Card
               className="view-story-card"
+              style={morph("card")}
               vocab="https://schema.org"
               typeof="ShortStory"
             >
@@ -228,82 +262,11 @@ const ViewStoryPage: React.FC = () => {
               </Box>
 
               <CardContent className="view-story-card-content">
-                {!isComic && story.coverImageUrl ? (
-                  <Box className="view-story-hero" sx={{ mb: 2 }}>
-                    <Box
-                      sx={{
-                        width: "100%",
-                        aspectRatio: "16 / 9",
-                        overflow: "hidden",
-                        borderRadius: "var(--r-xl)",
-                        boxShadow: "var(--shadow-md)",
-                        mb: 2,
-                      }}
-                    >
-                      <img
-                        src={story.coverImageUrl}
-                        alt={story.title}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
-                      />
-                    </Box>
-                    <Typography
-                      gutterBottom
-                      variant="h4"
-                      component="h1"
-                      color="primary"
-                      property="name"
-                      className={`view-story-card-title ${
-                        hasDirectionRtl ? "direction-rtl" : ""
-                      }`}
-                      sx={{ fontSize: { xs: "2rem", sm: "2.25rem" } }}
-                    >
-                      {story.title}
-                    </Typography>
-
-                    <Typography
-                      variant="h5"
-                      component="h2"
-                      className={`view-story-card-summary ${
-                        hasDirectionRtl ? "direction-rtl" : ""
-                      }`}
-                      sx={{ fontSize: { xs: "1.2rem", sm: "1.5rem" } }}
-                    >
-                      {story.summary}
-                    </Typography>
-                  </Box>
-                ) : (
-                  <>
-                    <Typography
-                      gutterBottom
-                      variant="h4"
-                      component="h1"
-                      color="primary"
-                      property="name"
-                      className={`view-story-card-title ${
-                        hasDirectionRtl ? "direction-rtl" : ""
-                      }`}
-                      sx={{ fontSize: { xs: "2rem", sm: "2.25rem" } }}
-                    >
-                      {story.title}
-                    </Typography>
-
-                    <Typography
-                      variant="h5"
-                      component="h2"
-                      className={`view-story-card-summary ${
-                        hasDirectionRtl ? "direction-rtl" : ""
-                      }`}
-                      sx={{ fontSize: { xs: "1.2rem", sm: "1.5rem" } }}
-                    >
-                      {story.summary}
-                    </Typography>
-                  </>
-                )}
+                <StoryHeader
+                  {...getStoryPreview(story)}
+                  isNew={newStorySlug === story.slug}
+                  titleStyle={morph("title")}
+                />
 
                 {isComic ? (
                   <>

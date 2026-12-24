@@ -11,7 +11,6 @@ import { darkBackground, parchment100 } from "src/application/shared/themes";
 import APP_CONSTANTS from "src/application/shared/app_constants";
 import ApplicationBar from "../ApplicationBar/ApplicationBar";
 import Footer from "../Footer/Footer";
-import { Notification } from "../Notification/Notification";
 import { OverridableComponent } from "@mui/material/OverridableComponent";
 import ScrollToTopButton from "../BackToTopButton/BackToTopButton";
 import SwipeToRefresh from "./features/SwipeToRefresh/SwipeToRefresh";
@@ -192,8 +191,6 @@ const Page = (params: PageProps) => {
             onRefresh={onRefresh}
           />
         )}
-
-        <Notification />
 
         <ApplicationBar />
 
